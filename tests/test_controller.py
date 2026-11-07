@@ -236,6 +236,38 @@ class ControllerFailureTests(unittest.TestCase):
         self.assertIs(controller.trace.outcome, RunOutcome.ERROR)
         self.assertEqual(controller.trace.steps, [])
 
+    def test_invalid_timeout_context_is_not_accepted_as_a_complete_timeout_record(self):
+        partial = SolverStats(decisions=3)
+        timed_out = replace(query(outcome=QueryOutcome.TIMEOUT), stats=partial)
+        invalid_trails = (
+            (replace(timed_out, caller=QueryCaller.ENGINE),),
+            (timed_out, timed_out),
+            (replace(timed_out, stats=SolverStats(decisions=99)),),
+        )
+        for trail in invalid_trails:
+            with self.subTest(trail=trail):
+                game, agent, _, _, _ = two_step_case()
+                agent.next_move.side_effect = SolverTimeoutError(partial, queries=trail)
+                controller = GameController(game, agent, puzzle_id="invalid_context")
+                with self.assertRaisesRegex(RuntimeError, "query context"):
+                    controller.step()
+                self.assertIs(controller.trace.outcome, RunOutcome.ERROR)
+                self.assertEqual(controller.trace.final_queries, ())
+                self.assertEqual(controller.trace.steps, [])
+                self.assertEqual(game.submit_calls, [])
+
+    def test_unreadable_snapshot_before_step_marks_run_as_error_without_guessing(self):
+        game, agent, _, _, _ = two_step_case()
+        controller = GameController(game, agent, puzzle_id="bad_snapshot")
+        game.state = replace(game.state, characters=())
+        with self.assertRaises(PuzzleValidationError):
+            controller.step()
+        self.assertIs(controller.trace.outcome, RunOutcome.ERROR)
+        self.assertEqual(controller.trace.steps, [])
+        self.assertEqual(controller.trace.final_queries, ())
+        self.assertEqual(game.submit_calls, [])
+        agent.next_move.assert_not_called()
+
     def test_incorrect_accepted_transitions_are_not_logged_as_success(self):
         game, _, _, accepted, after = two_step_case()
         initial = game.initial_state

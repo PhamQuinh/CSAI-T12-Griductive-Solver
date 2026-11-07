@@ -141,7 +141,13 @@ class GameController:
         with self._operation():
             if expected_session is not None and expected_session != self._session_id:
                 raise InvalidActionError("Session changed; discard the old Auto Solve iterator")
-            before = self._snapshot()
+            try:
+                before = self._snapshot()
+            except Exception:
+                # An unreadable/invalid snapshot is an Engine contract failure,
+                # not an unfinished or successful run with a usable state.
+                self._trace.outcome = RunOutcome.ERROR
+                raise
             if before != self._expected_state:
                 raise InvalidActionError("Game changed outside this session; call start_session first")
             if self._trace.outcome in (RunOutcome.TIMEOUT, RunOutcome.ERROR):
@@ -192,7 +198,11 @@ class GameController:
                 self._trace.final_queries = queries + trail
                 self._trace.outcome = RunOutcome.TIMEOUT
                 if (not trail or trail[-1].outcome is not QueryOutcome.TIMEOUT
-                        or any(q.caller is not caller for q in trail)):
+                        or any(q.caller is not caller for q in trail)
+                        or any(q.outcome not in (QueryOutcome.SAT, QueryOutcome.UNSAT)
+                               for q in trail[:-1])
+                        or trail[-1].stats != error.stats):
+                    self._trace.final_queries = queries  # Do not retain untrusted measurements.
                     self._trace.outcome = RunOutcome.ERROR
                     raise RuntimeError("Timeout must carry operation-scoped query context") from error
                 raise

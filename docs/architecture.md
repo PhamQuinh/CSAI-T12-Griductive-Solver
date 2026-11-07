@@ -234,7 +234,9 @@ Các thao tác controller dùng khóa không chờ: lời gọi đồng thời/r
 
 Restart/start_session tăng định danh phiên. Iterator cũ không được tiếp tục sang phiên mới, kể cả nó chưa từng được next. Load puzzle khác phải tạo Engine/controller mới rồi thay UI sau khi khởi tạo thành công; không đổi engine/puzzle_id trên controller đang dùng.
 
-Timeout phải mang query context đúng caller và query TIMEOUT cuối. Thiếu/sai context là lỗi hợp đồng ERROR; không bịa assumptions hoặc thống kê để lấp chỗ trống. Với timeout hợp lệ, final_queries giữ Agent + Engine queries đúng một lần và giữ nguyên exception gốc cho caller xử lý.
+Timeout phải mang query context đúng caller, chỉ một query TIMEOUT ở cuối, stats của query cuối khớp partial stats trong exception. Thiếu/sai context là lỗi hợp đồng ERROR; phần context không đáng tin bị loại khỏi trace và giữ nguyên nguyên nhân trong exception chain, không bịa assumptions/thống kê để lấp chỗ trống. Với timeout hợp lệ, final_queries giữ Agent + Engine queries đúng một lần và giữ nguyên exception gốc cho caller xử lý.
+
+Nếu public snapshot không đọc/validate được trước khi bắt đầu step, phiên phải là ERROR thay vì giữ outcome rỗng hoặc trả terminal decision đã cache. Khác với snapshot hợp lệ bị thay đổi do thao tác ngoài phiên: trường hợp đó vẫn báo InvalidActionError và yêu cầu start_session rõ ràng.
 
 ### Phạm vi kiểm thử
 

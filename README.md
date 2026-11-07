@@ -30,6 +30,8 @@ A0 đã có mapping, kiểu kết quả submit và ngữ cảnh timeout. Agent d
 4. [Checklist đối chiếu đề](docs/roadmap.md).
 5. [Thông tin thành viên và đóng góp](docs/contributions.md).
 
+Phần A đã có [hướng dẫn bàn giao cho B/C/D/E](docs/task-a-handoff.md) và [bản nguồn chương báo cáo](report/task-a.md). Tài liệu bàn giao ghi rõ API mới chỉ dùng sau khi các nhánh liên quan được đưa lên và merge; test độc lập chưa thay cho nghiệm thu hệ thống thật.
+
 Ngày 6: giải terminal; ngày 7–8: GUI tích hợp; ngày 9: đủ tính năng và hai mở rộng; ngày 11: số liệu/báo cáo nháp; ngày 13: bản nộp; ngày 14: dự phòng. Đây là mốc tương đối, chưa phải deadline chính thức của lớp.
 
 ## Chạy bộ khung

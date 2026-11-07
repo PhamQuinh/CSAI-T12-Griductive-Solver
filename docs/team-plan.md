@@ -36,6 +36,8 @@ Nghiệm thu: Agent không nhận Puzzle/Card, không dùng một model làm pro
 
 Tiến độ kỹ thuật: A0 đã có hợp đồng và mapping; A1–A3 đã có dependency injection, classify/next_move và test oracle độc lập. A4–A6 đã có controller/Hint/phiên trace/Restart và test scripted reveal loop. Engine/DPLL/Encoder/GUI thật và runner chưa nghiệm thu end-to-end. Không hiểu phần A đã hoàn thành toàn bộ chỉ từ các unit test.
 
+Đã chuẩn bị [bàn giao theo người nhận](task-a-handoff.md) và [bản nguồn báo cáo A](../report/task-a.md). A7 và phần kết quả sau tích hợp của A8 còn chờ các module thật; không tạo số liệu hoặc kết quả production từ test doubles.
+
 ## Task B — Vinh
 
 1. DPLL tự viết: unit propagation, conflict, chọn biến ổn định, branching/backtracking, model đầy đủ.
