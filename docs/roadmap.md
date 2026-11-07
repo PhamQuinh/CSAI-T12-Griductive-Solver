@@ -11,7 +11,8 @@ Các ô dưới đây là công việc chưa hoàn thành, không phải xác nh
 - [ ] Tích hợp các hợp đồng A0 vào thuật toán Agent/Engine thật.
 - [ ] Viết encoder CNF tổng quát và thống kê biến/clause.
 - [ ] Tự viết DPLL: propagation, conflict, chọn biến ổn định, đệ quy, quay lui, nghiệm đầy đủ, thống kê.
-- [ ] Viết phân loại mọi nhân vật bằng entailment và xử lý KB mâu thuẫn.
+- [x] A1–A3: Agent phân loại bằng entailment, chọn bước và xử lý consistency/timeout; đã kiểm thử độc lập.
+- [ ] Nghiệm thu Agent với Encoder/DPLL thật và public state của Engine thật.
 - [ ] A: controller chung cho terminal/GUI/thí nghiệm, phân biệt FORCED/SOLVED/STUCK/INCONSISTENT.
 - [ ] Viết Engine, chấp nhận/từ chối theo proof, restart, public snapshot.
 - [ ] Chạy vòng giải 3x3 trong terminal và ghi trace đầy đủ.
