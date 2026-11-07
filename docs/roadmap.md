@@ -2,7 +2,8 @@
 
 Các ô dưới đây là công việc chưa hoàn thành, không phải xác nhận đã có tính năng. Kế hoạch hiện tại là [14 ngày](team-plan.md), phân công A–E theo năm thành viên đã chốt.
 
-- [ ] Chốt schema JSON, kiểu dữ liệu và kiểm tra tham số.
+- [x] Chốt hợp đồng JSON, lỗi, SAT stats, trace và CSV; có sample chung và oracle độc lập.
+- [ ] Triển khai loader/validator, kiểm tra tham số và hợp đồng trong thuật toán thật.
 - [ ] Giải quyết ROW, COLUMN, NEIGHBORS, EXPLICIT theo thứ tự ổn định.
 - [ ] Viết semantic evaluator độc lập cho sáu clue bắt buộc.
 - [ ] Viết mapping và encoder CNF tổng quát, thống kê biến/clause.

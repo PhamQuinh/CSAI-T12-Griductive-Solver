@@ -20,7 +20,7 @@ python main.py --check
 
 ## Dữ liệu và bài nộp
 
-Trong repo làm việc, puzzle nằm ở ../data/puzzles; hiện chưa có màn hoàn chỉnh. Loader/controller khi triển khai phải xử lý đường dẫn rõ ràng, không phụ thuộc ngẫu nhiên vào working directory.
+Trong repo làm việc, puzzle nằm ở ../data/puzzles; đã có demo_3x3_chain.json, nhưng loader và GUI vẫn chưa triển khai. Loader/controller khi triển khai phải xử lý đường dẫn rõ ràng, không phụ thuộc ngẫu nhiên vào working directory.
 
 Khi đóng gói nộp, đặt dữ liệu cần thiết trong Source/data/puzzles hoặc một vị trí đã được hướng dẫn, cập nhật đường dẫn và thử từ môi trường mới. Không chỉ copy mã nguồn mà bỏ dữ liệu.
 

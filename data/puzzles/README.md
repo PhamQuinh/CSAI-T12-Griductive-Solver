@@ -1,8 +1,8 @@
 # Puzzle JSON — Task D
 
-Chưa có puzzle hoàn chỉnh. Phúc chịu trách nhiệm loader/schema, Triệu review clue fields, Quỳnh dùng public snapshot, Thái dùng metadata để hiển thị.
+Đã có [demo_3x3_chain.json](demo_3x3_chain.json) làm puzzle tích hợp chung. Nó được kiểm chứng bằng vét cạn độc lập, chưa có nghĩa loader/Encoder/DPLL/Engine đã chạy được. Phúc phụ trách loader/schema; Triệu review clue, Quỳnh dùng public snapshot, Thái dùng metadata.
 
-## Dạng dữ liệu đề xuất để chốt ngày 1–2
+## Dạng JSON đã chốt phiên bản đầu
 
 - id: mã màn duy nhất; size: kích thước N.
 - cards: đúng N*N phần tử, mỗi phần tử có character, hidden_status, hidden_clue.
@@ -26,7 +26,7 @@ Ví dụ **một thẻ**, không phải puzzle hoàn chỉnh để chơi:
 }
 ```
 
-Tên trường khớp dataclass hiện tại (kind, không dùng type xen kẽ). Phúc có thể đề xuất thay đổi trước khi viết loader, nhưng phải cập nhật contracts và báo các bên dùng.
+Tên trường khớp dataclass hiện tại: kind, không dùng type xen kẽ. Đọc UTF-8 bằng json trong thư viện chuẩn, không thêm dependency JSON Schema. Mảng JSON chuyển thành tuple khi dựng dataclass. Parser phải kiểm tra trường thừa/sai kiểu, không tự sửa chữ hoa, tọa độ hoặc tên trường. Không coi bool là số nguyên hợp lệ cho size/k. Muốn đổi hợp đồng phải báo các bên dùng.
 
 Quy ước FACT/SAME/DIFFERENT/PARITY và Region nằm ở docs/architecture.md. Không lưu công thức CNF viết tay thay clue. Validator phải kiểm tra cả schema, tham chiếu, k và truth của clue dưới đáp án.
 
@@ -37,3 +37,15 @@ Mục tiêu nhóm: 3 màn 3×3 và 3 màn 4×4, có minh họa đủ sáu clue/b
 Mỗi puzzle dùng demo cần kiểm định: mọi clue đúng; tính duy nhất full clue set; reveal loop từ thông tin ban đầu giải được. Có nhiều model hoặc bị kẹt phải được phát hiện, không cho Agent đoán.
 
 Fixture lỗi/thiếu thông tin dùng để kiểm thử có chủ đích, tách khỏi tập puzzle hợp lệ; không sửa validator để âm thầm chấp nhận dữ liệu hỏng.
+
+## Puzzle tích hợp chung
+
+ID demo_3x3_chain, ban đầu chỉ mở A1. Thứ tự row-major: A1, B1, C1, A2, B2, C2, A3, B3, C3; tên Abel, Bea, Clara, Derek, Eliza, Franz, Grant, Hannah, Ivy.
+
+A1 vô tội và clue_A1 yêu cầu đúng một tội phạm trong A1/B1, nên B1 là tội phạm. Các clue tiếp theo nối SAME/DIFFERENT thành chuỗi. C3 chứa FACT A1 vô tội, làm full clue set có nghiệm duy nhất kể cả không thêm givens ban đầu.
+
+Chuỗi 8 reveal: B1 CRIMINAL → C1 CRIMINAL → A2 INNOCENT → B2 INNOCENT → C2 CRIMINAL → A3 CRIMINAL → B3 INNOCENT → C3 INNOCENT.
+
+Màn này cố ý đơn giản cho tích hợp, chưa bao phủ AT_LEAST/AT_MOST/PARITY hoặc mọi loại vùng. Những phần đó cần puzzle/test riêng.
+
+Kết quả nghiệm thu máy đọc nằm ở tests/fixtures/demo_3x3_chain_expected.json. Reference CNF trong tests chỉ để đối chiếu, không được dùng trong runtime thay Encoder. Mỗi ca submit ban đầu phải chạy từ game mới/Restart.

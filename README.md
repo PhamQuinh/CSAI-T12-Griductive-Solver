@@ -6,9 +6,9 @@ Repo đích: [PhamQuinh/CSAI-T12-Griductive-Solver](https://github.com/PhamQuinh
 
 ## Trạng thái thực tế
 
-Đây là **bộ khung để nhóm triển khai**, chưa phải game chơi được. Encoder, DPLL, Engine, Agent và GUI còn `NotImplementedError`. Các kiểu dữ liệu và chữ ký hàm là hợp đồng ban đầu, nhóm cần review ngày 1–2.
+Đây là **bộ khung để nhóm triển khai**, chưa phải game chơi được. Encoder, DPLL, Engine, Agent và GUI còn `NotImplementedError`. Bộ quy ước chung đã được chốt ở tài liệu kiến trúc; đổi hợp đồng phải trao đổi với bên sử dụng.
 
-`--check` chỉ kiểm tra import; không chứng minh thuật toán đúng. Chưa có puzzle hoàn chỉnh, số liệu, báo cáo PDF hoặc video. Biên bản Word hiện có trong `report/`.
+`--check` chỉ kiểm tra import; không chứng minh thuật toán đúng. Đã có puzzle demo 3×3 được vét cạn kiểm chứng và bộ kiểm tra fixture/export trace. Chưa có số liệu thực nghiệm, báo cáo PDF hoặc video. Biên bản Word hiện có trong `report/`.
 
 ## Thành viên và tài liệu
 
@@ -64,7 +64,7 @@ docs/                        Kế hoạch, kiến trúc, checklist, đóng góp
 report/                      Biên bản, nguồn báo cáo và tài liệu video
 ```
 
-Các thư mục dữ liệu/test hiện chỉ có hướng dẫn, chưa có puzzle/test thuật toán hoàn chỉnh.
+Dữ liệu có demo_3x3_chain.json. Tests có oracle độc lập kiểm chứng fixture và kiểm tra export trace; chưa kiểm chứng các thuật toán chính vì chúng chưa triển khai.
 
 ## Quy tắc cốt lõi
 

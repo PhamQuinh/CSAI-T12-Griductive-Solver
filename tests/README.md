@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử
 
-Chưa có test thuật toán vì các thuật toán chưa cài đặt. Thêm kiểm thử có ý nghĩa cùng từng phần:
+Đã có test_sample_puzzle.py dùng vét cạn độc lập để kiểm chứng fixture và test_trace_export.py kiểm tra JSON trace. Các test này không gọi loader/Encoder/DPLL/Engine chưa triển khai, không phải bằng chứng chúng đã đúng. Thêm test thật cùng từng phần:
 
 - Vùng: tọa độ, hàng/cột, góc/cạnh/tâm, loại chính ô trung tâm, tham chiếu không hợp lệ.
 - Semantics và CNF: đối chiếu tất cả cách gán trên vùng nhỏ, bao gồm k=0 và k=n; xét tồn tại phép gán biến phụ khi có auxiliary variables.
@@ -29,4 +29,12 @@ $env:PYTHONPATH = (Resolve-Path Source).Path
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-Hiện chưa có test_*.py; lệnh discover có thể báo 0 test. Không trình bày kết quả đó như bằng chứng thuật toán đã được kiểm thử.
+Hiện discover chạy bộ kiểm tra fixture và export. Test thuật toán chính được bổ sung khi từng thành viên triển khai; không dùng test bỏ qua hoặc assert NotImplementedError thay kiểm thử tính đúng.
+
+## Nghiệm thu tích hợp chung
+
+Input: data/puzzles/demo_3x3_chain.json. Reference: tests/fixtures/demo_3x3_chain_expected.json, chỉ dùng test, không dùng để giải game. Thứ tự clause có thể khác reference; so sánh ngữ nghĩa trước, không ép thứ tự để che lỗi.
+
+Khi thuật toán thật hoàn thành cần test: load đúng; public ban đầu chỉ A1/clue_A1; Encoder sinh CNF tương đương reference; SAT(KB) và UNSAT(KB ∧ -2); Agent chỉ forced B1; accepted B1 mở đúng clue; verdict ngược bị CONTRADICTED; đoán C1 trúng nhưng chưa đủ dữ kiện bị NOT_PROVABLE. Mỗi ca từ chối chạy từ trạng thái ban đầu và so snapshot trước/sau. Chạy hết 8 reveal và kiểm tra trace, uniqueness full clue set riêng.
+
+test_sample_puzzle.py hiện tự liệt kê 512 assignments và đánh giá bốn clue form có trong fixture, không cài sáu evaluator production thay Triệu. Bộ oracle chủ động báo lỗi khi gặp form chưa hỗ trợ. Mở rộng fixture phải bổ sung kiểm chứng tương ứng.

@@ -1,0 +1,157 @@
+{
+  "id": "demo_3x3_chain",
+  "size": 3,
+  "cards": [
+    {
+      "character": {
+        "cell": "A1",
+        "name": "Abel",
+        "profession": "Cook"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A1",
+        "kind": "EXACTLY",
+        "k": 1,
+        "region": {
+          "kind": "EXPLICIT",
+          "cells": [
+            "A1",
+            "B1"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "B1",
+        "name": "Bea",
+        "profession": "Guard"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B1",
+        "kind": "SAME",
+        "people": [
+          "B1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "C1",
+        "name": "Clara",
+        "profession": "Clerk"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_C1",
+        "kind": "DIFFERENT",
+        "people": [
+          "C1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "A2",
+        "name": "Derek",
+        "profession": "Farmer"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A2",
+        "kind": "SAME",
+        "people": [
+          "A2",
+          "B2"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "B2",
+        "name": "Eliza",
+        "profession": "Detective"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_B2",
+        "kind": "DIFFERENT",
+        "people": [
+          "B2",
+          "C2"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "C2",
+        "name": "Franz",
+        "profession": "Cook"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_C2",
+        "kind": "SAME",
+        "people": [
+          "C2",
+          "A3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "A3",
+        "name": "Grant",
+        "profession": "Guard"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_A3",
+        "kind": "DIFFERENT",
+        "people": [
+          "A3",
+          "B3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "B3",
+        "name": "Hannah",
+        "profession": "Clerk"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_B3",
+        "kind": "SAME",
+        "people": [
+          "B3",
+          "C3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "C3",
+        "name": "Ivy",
+        "profession": "Farmer"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_C3",
+        "kind": "FACT",
+        "people": [
+          "A1"
+        ],
+        "status": "INNOCENT"
+      }
+    }
+  ],
+  "initially_revealed": [
+    "A1"
+  ]
+}

@@ -1,6 +1,6 @@
 # Kiến trúc và hợp đồng giao tiếp
 
-Đây là thiết kế ban đầu cho nhóm review trong ngày 1–2, không phải mô tả các thuật toán đã chạy. Các hàm thuật toán vẫn báo NotImplementedError.
+Đây là hợp đồng phiên bản đầu đã được chốt cho nhóm triển khai. Nó không khẳng định thuật toán đã chạy; các thuật toán chính vẫn báo NotImplementedError.
 
 ## Ranh giới dữ liệu
 
@@ -92,4 +92,27 @@ Unique khi có đủ clue chưa bảo đảm giải tuần tự được; mỗi 
 
 Mỗi SAT call phải trả stats; runner cộng các lần gọi thật (kể cả Engine kiểm tra lại nếu có). Đo uniqueness offline riêng gameplay. Báo cáo initial/peak clause counts và tổng SAT calls; runtime logic không chứa delay GUI.
 
-Chưa chốt JSON parser và cách chọn file GUI; Phúc/Thái hoàn thiện theo schema trong data/puzzles/README.md. Quy ước đường dẫn chạy và đóng gói nằm ở Source/README.md; tránh phụ thuộc vào current working directory.
+JSON dùng json của thư viện chuẩn và UTF-8; dữ liệu mẫu nằm ở data/puzzles/demo_3x3_chain.json. Phúc triển khai parser theo data/puzzles/README.md; Thái chọn file GUI nhưng phải giữ game cũ khi Load thất bại. Quy ước đường dẫn chạy và đóng gói nằm ở Source/README.md; tránh phụ thuộc vào current working directory.
+
+## Bộ lỗi chung đã chốt
+
+core/errors.py do Quỳnh điều phối, Phúc/Vinh dùng chung. PuzzleValidationError cho JSON/clue/region hoặc tham chiếu sai, kể cả clue không đúng dưới đáp án lưu sẵn; InvalidActionError cho cell sai, UNKNOWN hoặc submit thẻ đã mở. Lỗi I/O như không tìm thấy file giữ exception chuẩn và GUI hiển thị dễ hiểu. Encoder/region resolver trực tiếp cũng dùng PuzzleValidationError khi tham số clue/region sai.
+
+NOT_PROVABLE, CONTRADICTED là kết quả logic bình thường, không phải exception. INCONSISTENT nghĩa là KB UNSAT. SolverTimeoutError có partial SolverStats, phải được phân biệt với UNSAT/UNKNOWN/STUCK; solver đầu vào CNF/assumptions sai dùng ValueError. Proof ngược stored solution dùng RuntimeError và không mutate/reveal. Không bắt mọi exception rồi đổi thành UNKNOWN. Thông báo validation cần có puzzle/clue/cell liên quan, ví dụ clue_A1: k=3 vượt vùng có 2 ô.
+
+## Trace JSON phiên bản 1
+
+Các kiểu và write_trace nằm trong agent/trace.py, Quỳnh phụ trách. Vinh/Phúc ghi SatQuery từ các call thật, Thái chỉ hiển thị.
+
+- DeductionTrace có schema_version=1, puzzle_id, variable_map, initial_state, steps, final_queries, outcome.
+- initial_state chỉ metadata công khai, revealed_clues, known_verdicts; không serialize Puzzle/Engine/Card. known_verdicts xuất thành object cell → verdict. Nội bộ vẫn giữ tuple theo PublicState.
+- SatQuery có caller=AGENT/ENGINE, assumptions (mảng literal; rỗng cho consistency), outcome=SAT/UNSAT/TIMEOUT và stats.
+- Mỗi accepted step có step (bắt đầu 1), active_clue_ids trước reveal, queries, cell, verdict, revealed_clue_id và nội dung revealed_clue mới. Nội dung clue mới cho phép dựng lại KB tiếp theo mà không đọc secret file.
+- Queries Agent và Engine của một accepted step đều được ghi đúng một lần. final_queries giữ query kết thúc STUCK/INCONSISTENT hoặc query dở dang dẫn đến timeout/error không tạo reveal. Không bỏ mất call cuối.
+- outcome toàn phiên thuộc SOLVED/STUCK/INCONSISTENT/TIMEOUT/ERROR; null khi chưa kết thúc. TIMEOUT/ERROR là trạng thái vận hành, không phải kết luận logic.
+- Controller khi triển khai cần lưu snapshot ban đầu, gom steps và final_queries để tạo DeductionTrace. Không giữ lịch sử màn cũ sau Load/Restart.
+- JSON UTF-8, enum xuất tên chuỗi, tuple xuất mảng, không ghi NaN/Infinity. Clue có thể chứa trường không sử dụng với giá trị null; parser puzzle và GUI cần giữ cùng ngữ nghĩa.
+
+Ví dụ pipeline ban đầu của demo_3x3_chain: public biết A1 vô tội và clue_A1; reference CNF (-1) ∧ (1 ∨ 2) ∧ (-1 ∨ -2). KB SAT; giả sử -2 UNSAT; B1 CRIMINAL, các ô khác UNKNOWN. Chọn B1 để mở clue_B1. Nộp B1 INNOCENT trả CONTRADICTED; nộp C1 CRIMINAL trả NOT_PROVABLE dù trùng hidden answer. Các ca từ chối không được đổi public state.
+
+Reference CNF chỉ ở tests/fixtures để nghiệm thu, runtime vẫn tự encode. Xem tests/README.md để phân biệt kiểm chứng fixture với test thuật toán thật. Quy tắc đếm và CSV/metadata chính thức nằm trong experiments/README.md.

@@ -12,7 +12,13 @@ class GameEngine:
         raise NotImplementedError("Build a snapshot without hidden fields")
 
     def submit(self, cell: str, verdict: Verdict) -> SubmissionStatus:
-        """Independently verify entailment; rejected submissions must not mutate state."""
+        """Verify entailment independently; rejected verdicts must not mutate state.
+
+        Raise InvalidActionError for invalid cells, UNKNOWN, or revealed cards.
+        Proof contradicting the stored solution raises RuntimeError without
+        revealing. NOT_PROVABLE/CONTRADICTED are normal logical outcomes;
+        INCONSISTENT is distinct from a SolverTimeoutError, which propagates.
+        """
         raise NotImplementedError("Verify against current public KB, then reveal")
 
     def restart(self) -> None:

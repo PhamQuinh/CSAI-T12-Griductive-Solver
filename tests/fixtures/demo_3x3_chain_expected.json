@@ -1,0 +1,106 @@
+{
+  "puzzle_id": "demo_3x3_chain",
+  "variable_map": {
+    "A1": 1,
+    "B1": 2,
+    "C1": 3,
+    "A2": 4,
+    "B2": 5,
+    "C2": 6,
+    "A3": 7,
+    "B3": 8,
+    "C3": 9
+  },
+  "initial_known_verdicts": {
+    "A1": "INNOCENT"
+  },
+  "initial_active_clue_ids": [
+    "clue_A1"
+  ],
+  "initial_cnf_reference": [
+    [
+      -1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      -1,
+      -2
+    ]
+  ],
+  "initial_classification": {
+    "B1": "CRIMINAL",
+    "C1": "UNKNOWN",
+    "A2": "UNKNOWN",
+    "B2": "UNKNOWN",
+    "C2": "UNKNOWN",
+    "A3": "UNKNOWN",
+    "B3": "UNKNOWN",
+    "C3": "UNKNOWN"
+  },
+  "initial_submission_cases": [
+    {
+      "cell": "B1",
+      "verdict": "CRIMINAL",
+      "expected": "ACCEPTED"
+    },
+    {
+      "cell": "B1",
+      "verdict": "INNOCENT",
+      "expected": "CONTRADICTED"
+    },
+    {
+      "cell": "C1",
+      "verdict": "CRIMINAL",
+      "expected": "NOT_PROVABLE"
+    }
+  ],
+  "expected_reveals": [
+    {
+      "cell": "B1",
+      "verdict": "CRIMINAL",
+      "revealed_clue_id": "clue_B1"
+    },
+    {
+      "cell": "C1",
+      "verdict": "CRIMINAL",
+      "revealed_clue_id": "clue_C1"
+    },
+    {
+      "cell": "A2",
+      "verdict": "INNOCENT",
+      "revealed_clue_id": "clue_A2"
+    },
+    {
+      "cell": "B2",
+      "verdict": "INNOCENT",
+      "revealed_clue_id": "clue_B2"
+    },
+    {
+      "cell": "C2",
+      "verdict": "CRIMINAL",
+      "revealed_clue_id": "clue_C2"
+    },
+    {
+      "cell": "A3",
+      "verdict": "CRIMINAL",
+      "revealed_clue_id": "clue_A3"
+    },
+    {
+      "cell": "B3",
+      "verdict": "INNOCENT",
+      "revealed_clue_id": "clue_B3"
+    },
+    {
+      "cell": "C3",
+      "verdict": "INNOCENT",
+      "revealed_clue_id": "clue_C3"
+    }
+  ],
+  "expected_outcome": "SOLVED",
+  "expected_deduction_steps": 8,
+  "full_clue_solution_count": 1,
+  "note": "Acceptance reference only. Runtime code must encode clues, not load this reference CNF. Each initial submission case starts from a fresh game."
+}

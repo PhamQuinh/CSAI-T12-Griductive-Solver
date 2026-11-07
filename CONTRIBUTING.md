@@ -14,8 +14,8 @@
 
 ## Phần dùng chung
 
-- Chốt PublicState, Clue, Region, CNF, SAT result và trạng thái vòng giải ngày 1–2.
-- Quỳnh gom thay đổi core/models.py; Triệu sửa CNF sau khi thống nhất với Vinh.
+- Áp dụng hợp đồng PublicState/Clue/Region/CNF/SAT result, lỗi và trạng thái đã ghi trong docs/architecture.md. SatQuery dùng caller/assumptions/outcome/stats; không tự tạo định dạng riêng.
+- Quỳnh gom thay đổi core/models.py và core/errors.py; Phúc/Vinh review lỗi dùng chung. Triệu sửa CNF sau khi thống nhất với Vinh.
 - Phúc viết region resolver; Triệu/Thái gọi cùng hàm, không tự đếm vùng theo cách khác.
 - Quỳnh viết controller; Phúc dùng cho thí nghiệm, Thái dùng cho GUI. Không viết nhiều vòng giải độc lập.
 - Engine phải kiểm tra proof trên snapshot hiện tại. Agent không import game models hoặc đọc hidden data.
