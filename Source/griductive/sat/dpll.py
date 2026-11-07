@@ -6,6 +6,7 @@ from griductive.logic.cnf import CNF, Literal
 
 @dataclass(frozen=True)
 class SolverStats:
+    """Per-call measurements; see experiments/README.md for counting rules."""
     decisions: int = 0
     propagations: int = 0
     backtracks: int = 0
@@ -19,6 +20,17 @@ class SatResult:
     stats: SolverStats
 
 
-def solve(cnf: CNF, assumptions: tuple[Literal, ...] = ()) -> SatResult:
-    """Return a complete assignment for SAT; isolate assumptions from the input KB."""
+def solve(
+    cnf: CNF,
+    assumptions: tuple[Literal, ...] = (),
+    *,
+    timeout_seconds: float | None = None,
+) -> SatResult:
+    """Return a complete SAT model; do not mutate the KB or retain assumptions.
+
+    Use perf_counter for elapsed time. A positive timeout applies to this call;
+    None means no limit. On expiry raise core.errors.SolverTimeoutError with
+    partial stats. A timeout is neither UNSAT nor a gameplay terminal verdict.
+    Invalid CNF/assumptions or a nonpositive timeout raise ValueError.
+    """
     raise NotImplementedError("Implement unit propagation, conflict, branching, backtracking")

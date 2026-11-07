@@ -1,21 +1,47 @@
 # Thí nghiệm — Task D
 
-Phúc viết runner sau khi controller/solver hoạt động. Quỳnh cung cấp controller, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Chưa có runner hay kết quả thực nghiệm trong bộ khung này.
+Phúc viết runner; Quỳnh cung cấp controller/trace, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Chưa có runner hoặc kết quả thực nghiệm. Quy ước dưới đây là hợp đồng phiên bản 1.
 
-## Dữ liệu và số đo
+## Cách đếm DPLL đã chốt
 
-Dùng cùng tập puzzle cho mọi so sánh; ghi cấu hình, môi trường, giới hạn thời gian và failure/timeout, không bỏ ca khó khỏi kết quả.
+| Chỉ số | Định nghĩa |
+| --- | --- |
+| decisions | Mỗi lần thử một giá trị cho biến để phân nhánh tăng 1. Thử True rồi False tính 2. |
+| propagations | Một biến chưa gán được buộc giá trị bởi unit propagation tăng 1. Gặp lại biến đã gán không tăng. |
+| backtracks | Mỗi nhánh đã thử bị kết luận UNSAT và bị bỏ tăng 1; không tăng thêm chỉ vì hàm cha trả UNSAT. |
+| runtime_seconds của SolverStats | perf_counter từ lúc vào solve đến lúc trả/timeout; gồm xử lý assumptions và propagation. |
+| sat_calls | Mỗi lần thực sự gọi solve tăng 1, kể cả timeout; không ước lượng theo số nhân vật. |
 
-Các trường dự kiến:
+Assumptions được gán trước, không tính decision/propagation. Unit clauses trong CNF gốc, kể cả verdict đã biết, có thể tạo propagation. Điền biến tự do sau khi mọi clause đã thỏa không phải decision. Chọn biến và thứ tự xử lý phải ổn định để so sánh có ý nghĩa.
 
-puzzle_id, size, configuration, outcome, primary_variables, peak_auxiliary_variables, initial_clauses, peak_clauses, sat_calls, decisions, propagations, backtracks, deduction_steps, runtime_seconds.
+Ví dụ: thử A=True thất bại, thử A=False thành công → 2 decisions, 1 backtrack. Nếu False cũng thất bại → 2 backtracks. Các propagation/decision ở nhánh con vẫn cộng vào tổng của lời gọi.
 
-Quy ước primary/auxiliary/clause phải nhất quán khi KB tăng. Cộng stats của mọi SAT call thực sự được thực hiện trong workflow đo, kể cả Engine kiểm tra lại nếu có. Định nghĩa rõ decision/propagation/backtrack trong solver. Nếu có timeout, không trả UNSAT hoặc STUCK giả thay timeout.
+## Timeout và phạm vi đo
 
-Đo gameplay tách với kiểm tra uniqueness offline. Runtime logic không chứa thời gian GUI, hoạt ảnh hoặc thao tác con người. GUI và runner dùng chung controller, không cài bộ giải khác cho thí nghiệm.
+solve nhận timeout_seconds: None là không giới hạn; nếu có phải dương. Vinh dùng perf_counter và kiểm tra deadline trong vòng propagation và khi phân nhánh. Hết hạn raise SolverTimeoutError mang partial SolverStats; không trả UNSAT/STUCK. Đầu vào solver sai dùng ValueError, không dùng timeout.
+
+Runner đếm mọi truy vấn của AGENT và ENGINE đúng một lần. Nếu Engine kiểm tra lại, đó là call thật và phải tính. Truy vấn kết thúc không tạo reveal vẫn phải tính. Không cộng lại stats từ model/trace hai lần. Không gộp các lần Hint do người dùng bấm vào phép đo Auto Solve chuẩn.
+
+Đo gameplay tách loader/validation và uniqueness offline. Runtime toàn lượt đo từ trước khi xây KB đầu tiên đến terminal/timeout/error, gồm encode, classify, Engine verify và cập nhật state; loại I/O, export, thời gian người dùng và hoạt ảnh GUI. Runtime này không nhất thiết bằng tổng runtime của các SAT calls.
+
+Một deduction step là một accepted reveal, không tính thẻ mở ban đầu. CNF counts không tính unit clauses assumptions tạm thời: initial_clauses là KB trước bước đầu, peak_clauses/peak_auxiliary_variables là số lớn nhất trong các KB thật sự đã xây trong lượt đo. Primary count là N*N.
+
+## CSV phiên bản 1
+
+UTF-8, dấu phẩy, header đúng thứ tự dưới đây, một dòng cho một puzzle/cấu hình/lần chạy. Dùng csv.DictWriter, không nối chuỗi thủ công. Runtime là số giây; outcome thuộc SOLVED, STUCK, INCONSISTENT, TIMEOUT, ERROR.
+
+```text
+puzzle_id,size,configuration,outcome,primary_variables,peak_auxiliary_variables,initial_clauses,peak_clauses,sat_calls,decisions,propagations,backtracks,deduction_steps,runtime_seconds
+```
+
+Các count là số nguyên không âm. TIMEOUT/ERROR giữ số đo từng phần; ô chưa đo được để trống, không ghi 0 giả. Thông tin lỗi chi tiết ghi ở metadata/trace, không nhét thêm cột tự phát. Không loại failure/timeout khỏi kết quả.
+
+## Metadata phiên bản 1
+
+Mỗi đợt chạy có run_metadata.json và results.csv cùng thư mục. Metadata có schema_version=1, run_id, created_at (ISO 8601 có múi giờ), git_commit, python_version, platform, configuration, puzzle_ids, sat_timeout_seconds, run_timeout_seconds và errors. Giới hạn không áp dụng ghi null; errors ghi puzzle/configuration/message khi có. created_at lấy lúc chạy thật; không điền số liệu giả trong repo.
+
+Nếu có giới hạn toàn lượt, runner phải dùng thời gian còn lại để giới hạn từng SAT call và dừng với TIMEOUT; không chỉ kiểm tra sau khi solve đã treo quá hạn. Dùng cùng dataset, môi trường, quy tắc đếm và giới hạn cho mọi so sánh. Heuristic nâng cao chỉ làm sau khi core hoàn thành.
 
 ## Lưu kết quả
 
-results/ dành cho CSV/JSON đã kiểm tra và dùng trong báo cáo. Chạy tạm ghi vào outputs/ ở gốc repo (đã ignore). Kèm puzzle IDs, cấu hình và cách chạy lại khi runner được cài đặt. Chỉ tạo script/biểu đồ khi có dữ liệu thật.
-
-Mốc: đủ dataset ngày 9; kết quả và nhận xét ngày 10–11. So sánh heuristic chỉ làm sau khi phần bắt buộc hoàn thành.
+results/ dành cho CSV/JSON đã kiểm tra và dùng báo cáo. Chạy tạm vào outputs/ ở gốc repo (đã ignore). Kèm puzzle IDs/cấu hình/cách chạy lại. GUI và runner dùng chung controller, không cài bộ giải riêng cho thí nghiệm. Mốc: dataset ngày 9, số liệu ngày 10–11.
