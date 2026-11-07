@@ -1,0 +1,28 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+~$*
+
+# Instructor's original document stays local
+/AI - Project 2.docx
+
+# Temporary runs; curated experiment results belong in experiments/results
+/outputs/
+*.log

@@ -1,0 +1,2 @@
+# No third-party runtime dependencies in the initial scaffold.
+# Planned GUI: Tkinter (availability depends on the Python installation).
