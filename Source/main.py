@@ -7,7 +7,7 @@ from importlib import import_module
 MODULES = (
     "core.models", "core.regions", "game.models", "game.loader", "game.engine",
     "logic.cnf", "logic.encoder", "logic.semantics", "logic.uniqueness",
-    "sat.dpll", "agent.solver", "agent.trace", "gui.app",
+    "sat.dpll", "agent.solver", "agent.trace", "application.controller", "gui.app",
 )
 
 

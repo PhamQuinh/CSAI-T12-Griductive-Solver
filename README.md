@@ -1,14 +1,38 @@
-# Griductive Solver
+# CSAI T12 — Griductive Solver
 
-Đồ án 2 môn Cơ sở Trí tuệ nhân tạo, HCMUS. Xây dựng game suy luận Griductive với logic mệnh đề, mã hóa CNF và DPLL tự cài đặt.
+Đồ án 2 môn Cơ sở Trí tuệ nhân tạo, HCMUS. Mục tiêu: game Griductive có GUI và bộ giải không đoán bằng logic mệnh đề, CNF và DPLL tự cài đặt.
 
-## Trạng thái
+Repo đích: [PhamQuinh/CSAI-T12-Griductive-Solver](https://github.com/PhamQuinh/CSAI-T12-Griductive-Solver).
 
-Hiện tại là **bộ khung**, chưa có game chơi được. Các thuật toán chưa triển khai chủ động báo `NotImplementedError`; không trả kết quả giả. Lệnh kiểm tra bên dưới chỉ xác nhận các module import được, không kiểm chứng thuật toán.
+## Trạng thái thực tế
 
-## Chạy từ thư mục gốc
+Đây là **bộ khung để nhóm triển khai**, chưa phải game chơi được. Encoder, DPLL, Engine, Agent và GUI còn `NotImplementedError`. Các kiểu dữ liệu và chữ ký hàm là hợp đồng ban đầu, nhóm cần review ngày 1–2.
 
-Yêu cầu Python 3.11 trở lên. Bộ khung chưa cần thư viện bên ngoài.
+`--check` chỉ kiểm tra import; không chứng minh thuật toán đúng. Chưa có puzzle hoàn chỉnh, số liệu, báo cáo PDF hoặc video. Biên bản Word hiện có trong `report/`.
+
+## Thành viên và tài liệu
+
+| Task | Thành viên | Phần chính |
+| --- | --- | --- |
+| A | Phạm Trường Quỳnh — Leader | Agent, controller, tích hợp và tổng hợp báo cáo |
+| B | Nguyễn Tấn Vinh | DPLL và uniqueness |
+| C | Thân Nguyễn Quang Triệu | Encoder, semantics, PARITY |
+| D | Võ Gia Phúc | Engine, vùng, puzzle và thí nghiệm |
+| E | Nguyễn Việt Thái | GUI, hướng dẫn chạy và video |
+
+Đọc theo thứ tự:
+
+1. [Kế hoạch 14 ngày và đầu ra từng task](docs/team-plan.md).
+2. [Kiến trúc và hợp đồng giao tiếp](docs/architecture.md).
+3. [Quyền sửa file và cách gửi PR](CONTRIBUTING.md).
+4. [Checklist đối chiếu đề](docs/roadmap.md).
+5. [Thông tin thành viên và đóng góp](docs/contributions.md).
+
+Ngày 6: giải terminal; ngày 7–8: GUI tích hợp; ngày 9: đủ tính năng và hai mở rộng; ngày 11: số liệu/báo cáo nháp; ngày 13: bản nộp; ngày 14: dự phòng. Đây là mốc tương đối, chưa phải deadline chính thức của lớp.
+
+## Chạy bộ khung
+
+Python 3.11 trở lên; chưa có thư viện bên ngoài. Tkinter là GUI dự kiến, không cài bằng pip.
 
 ```powershell
 python -m venv .venv
@@ -16,45 +40,42 @@ python -m venv .venv
 .\.venv\Scripts\python.exe Source/main.py --check
 ```
 
-Hoặc kiểm tra nhanh với Python có sẵn:
-
-```powershell
-python Source/main.py --check
-```
-
-GUI desktop bằng Tkinter là hướng dự kiến, chưa triển khai. Không dùng thư viện SAT thay thế thuật toán DPLL bắt buộc.
+Kiểm tra nhanh: `python Source/main.py --check`. Chạy không có `--check` chỉ in hướng dẫn, chưa mở game. Xem [Source/README.md](Source/README.md) để chạy từ thư mục mã nguồn.
 
 ## Cấu trúc
 
 ```text
 Source/
-  main.py                  Điểm khởi chạy
-  requirements.txt
+  main.py                     A — điểm khởi chạy
+  README.md                   E — hướng dẫn chạy
+  requirements.txt            E — dependencies
   griductive/
-    core/                  Kiểu dữ liệu công khai, manh mối và vùng
-    game/                  Puzzle đầy đủ, tải dữ liệu và GameEngine
-    logic/                 CNF, mã hóa, kiểm tra ngữ nghĩa, duy nhất
-    sat/                   DPLL và thống kê SAT
-    agent/                 Phân loại bằng entailment và nhật ký suy luận
-    gui/                   Giao diện desktop
-data/puzzles/              Puzzle JSON, chưa có màn hợp lệ
-tests/                     Kế hoạch kiểm thử độc lập
-experiments/results/       Kết quả thí nghiệm có chọn lọc
-docs/                      Kiến trúc, lộ trình, phân công, ghi nhận AI
-report/                    Nguồn báo cáo và kịch bản video
+    core/                     A: models; D: regions
+    sat/                      B — DPLL
+    logic/                    C — CNF/encoder/semantics; B — uniqueness
+    agent/                    A — entailment và trace
+    application/              A — controller dùng chung
+    game/                     D — puzzle, loader, Engine
+    gui/                      E — giao diện
+data/puzzles/                D — puzzle JSON
+tests/                       Mỗi người kiểm thử phần mình
+experiments/                 D — runner và kết quả
+docs/                        Kế hoạch, kiến trúc, checklist, đóng góp
+report/                      Biên bản, nguồn báo cáo và tài liệu video
 ```
 
-Đọc [kiến trúc](docs/architecture.md), [lộ trình](docs/roadmap.md) và [quy ước cộng tác](CONTRIBUTING.md) trước khi triển khai.
+Các thư mục dữ liệu/test hiện chỉ có hướng dẫn, chưa có puzzle/test thuật toán hoàn chỉnh.
 
 ## Quy tắc cốt lõi
 
-- Logic Agent chỉ nhận `PublicState`; không nhận puzzle, đáp án hay manh mối chưa mở.
-- Chỉ chấp nhận kết luận được chứng minh từ KB hiện tại. Đoán trúng vẫn bị từ chối nếu chưa chứng minh được.
-- Kiểm tra KB nhất quán trước khi kiểm tra hệ quả logic.
-- `UNKNOWN` khác `INCONSISTENT`; không còn bước chứng minh được thì dừng.
-- Tính duy nhất được kiểm tra riêng trên toàn bộ manh mối, không ép bằng đáp án bí mật.
-- Hai mở rộng dự kiến: chẵn/lẻ và vùng hàng xóm chung; cần chốt trước khi cài đặt.
+- Khi chơi, Agent/Encoder chỉ nhận dữ kiện công khai. Không đọc hidden solution hoặc clue chưa mở.
+- Kết luận phải đúng trong mọi model của KB. Đoán trúng chưa đủ chứng minh vẫn bị từ chối.
+- Kiểm tra KB nhất quán trước; UNKNOWN khác INNOCENT và INCONSISTENT.
+- Mọi clue được mở đều đúng, bất kể chủ thẻ là tội phạm hay vô tội.
+- Engine kiểm tra verdict trước khi mở thẻ. Hint không đổi state. GUI và thí nghiệm dùng chung vòng giải.
+- Uniqueness dùng full clue set theo đường offline, không ép bằng hidden solution; chỉ block biến chính.
+- Sáu clue và hai mở rộng PARITY/COMMON_NEIGHBORS đều cần test và ví dụ thực tế.
 
-## Tài liệu đề và bài nộp
+## Bài nộp
 
-File Word yêu cầu gốc được giữ tại máy và bỏ qua bởi Git. Thành viên cần có bản đề của lớp để đối chiếu. Khi nộp, đóng gói `Source/`, dữ liệu cần chạy và `Report.pdf` theo hướng dẫn của thầy; thêm link video Google Drive trong báo cáo. Repo hiện chưa phải gói nộp hoàn chỉnh.
+File Word đề gốc giữ tại máy, được Git bỏ qua. Xem [report/README.md](report/README.md). Repo làm việc khác với gói nộp: khi đóng gói cần đưa dữ liệu chạy vào cùng `Source/`, cập nhật đường dẫn, thêm `Report.pdf` có link video và thử từ môi trường mới. Tên gói dùng MSSV; file lớn hơn 20 MB xử lý theo hướng dẫn đề.

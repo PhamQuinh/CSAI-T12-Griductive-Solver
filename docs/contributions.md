@@ -1,7 +1,25 @@
-# Phân công và đóng góp
+# Thành viên và đóng góp
 
-Điền thành viên và nhiệm vụ thực tế khi nhóm thống nhất. Tỷ lệ hoàn thành đánh giá theo phần việc được giao; không tự hiểu là các tỷ lệ phải cộng thành 100%.
+Phân công đã thống nhất; đầu ra và mốc xem [team-plan.md](team-plan.md).
 
-| Thành viên / MSSV | Nhiệm vụ được giao | Kết quả / PR | Tỷ lệ hoàn thành |
+| Task | MSSV | Họ và tên | Email |
 | --- | --- | --- | --- |
-| Chưa phân công | Chưa phân công | — | Chưa đánh giá |
+| A | 24120426 | Phạm Trường Quỳnh — Leader | 24120426@student.hcmus.edu.vn |
+| B | 24120492 | Nguyễn Tấn Vinh | 24120492@student.hcmus.edu.vn |
+| C | 24120475 | Thân Nguyễn Quang Triệu | 24120475@student.hcmus.edu.vn |
+| D | 24120413 | Võ Gia Phúc | 24120413@student.hcmus.edu.vn |
+| E | 24120441 | Nguyễn Việt Thái | 24120441@student.hcmus.edu.vn |
+
+## Kết quả thực tế
+
+Không đánh dấu hoàn thành vì đã có bộ khung. Bổ sung PR/commit, đầu ra chạy được và kết quả kiểm tra khi thực hiện.
+
+| Thành viên | Nhiệm vụ | Bằng chứng / PR | Tỷ lệ hoàn thành |
+| --- | --- | --- | --- |
+| Quỳnh | Agent, controller, tích hợp, tổng hợp | Chưa đánh giá | Chưa đánh giá |
+| Vinh | DPLL, uniqueness, stats | Chưa đánh giá | Chưa đánh giá |
+| Triệu | Encoder, semantics, PARITY | Chưa đánh giá | Chưa đánh giá |
+| Phúc | Engine, vùng, puzzle, thí nghiệm | Chưa đánh giá | Chưa đánh giá |
+| Thái | GUI, hướng dẫn chạy, video | Chưa đánh giá | Chưa đánh giá |
+
+Tỷ lệ hoàn thành tính trên nhiệm vụ được giao, không chia đều thành 20%. Mọi thành viên có thể hoàn thành 100% phần mình. Theo ví dụ đề: điểm nhóm 9,0 và tỷ lệ 90% cho điểm cá nhân 8,1. Đánh giá theo kết quả thực tế khi tổng kết.

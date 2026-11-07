@@ -26,3 +26,13 @@ Thumbs.db
 # Temporary runs; curated experiment results belong in experiments/results
 /outputs/
 *.log
+
+# Submit video by Drive link, not as a large repository binary
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Submission archives are built locally
+/*.zip
+/*.rar

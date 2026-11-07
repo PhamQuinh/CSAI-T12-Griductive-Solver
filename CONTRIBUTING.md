@@ -1,12 +1,35 @@
-# Làm việc trong nhóm
+# Quy ước làm việc nhóm
 
-1. Kéo thay đổi mới nhất từ `main` trước khi tạo nhánh.
-2. Tạo nhánh theo phần việc, ví dụ `feature/cnf-encoder`, `feature/dpll`, `feature/gui`.
-3. Thống nhất kiểu dữ liệu và giao diện hàm trước khi thay đổi phần dùng chung.
-4. Commit theo một thay đổi rõ ràng, tạo pull request để các thành viên đọc và trao đổi.
-5. Chạy `python Source/main.py --check` và các kiểm thử phù hợp trước khi gửi PR.
-6. Cập nhật tiến độ, đóng góp và cách dùng AI trong `docs/`.
+## Quyền sửa chính
 
-Không commit môi trường ảo, mật khẩu, token hoặc kết quả thử nghiệm tạm. Không thay `NotImplementedError` bằng giá trị giả chỉ để chương trình chạy qua.
+| Người | File/thư mục phụ trách |
+| --- | --- |
+| Quỳnh — A | agent/, application/, Source/main.py; điều phối core/models.py |
+| Vinh — B | sat/, logic/uniqueness.py |
+| Triệu — C | logic/cnf.py, logic/encoder.py, logic/semantics.py |
+| Phúc — D | game/, core/regions.py, data/puzzles/, experiments/ |
+| Thái — E | gui/, hướng dẫn chạy, Source/requirements.txt, video/hình minh họa |
 
-Mã Python dùng tên tiếng Anh và type hints; tài liệu giải thích có thể dùng tiếng Việt. Trước khi thêm thư viện, kiểm tra nó không thay thế các thuật toán chính phải tự viết.
+Đường dẫn module tính từ Source/griductive/. Mỗi người viết test và chương báo cáo phần mình. Quyền sửa chính là cách phối hợp, không cấm hỗ trợ nhau.
+
+## Phần dùng chung
+
+- Chốt PublicState, Clue, Region, CNF, SAT result và trạng thái vòng giải ngày 1–2.
+- Quỳnh gom thay đổi core/models.py; Triệu sửa CNF sau khi thống nhất với Vinh.
+- Phúc viết region resolver; Triệu/Thái gọi cùng hàm, không tự đếm vùng theo cách khác.
+- Quỳnh viết controller; Phúc dùng cho thí nghiệm, Thái dùng cho GUI. Không viết nhiều vòng giải độc lập.
+- Engine phải kiểm tra proof trên snapshot hiện tại. Agent không import game models hoặc đọc hidden data.
+- Khi đổi API, báo bên dùng và cập nhật docs/architecture.md cùng PR.
+
+## Nhánh và PR
+
+1. Sau khi repo mới được duyệt đưa lên dùng chung, lấy bản main mới nhất trước khi tạo nhánh.
+2. Nhánh gợi ý: feature/logic-agent, feature/dpll, feature/cnf-encoder, feature/game-engine, feature/gui.
+3. PR nhỏ theo chức năng, nêu thay đổi và cách kiểm tra; không giữ hết code đến cuối kỳ mới ghép.
+4. Review chéo: B/C kiểm tra logic; A/D kiểm tra protocol; D/E kiểm tra hiển thị và thao tác.
+5. Chạy `python Source/main.py --check`, kiểm tra cú pháp và test liên quan. Import pass không thay thế test thuật toán.
+6. Báo cuối ngày: đã xong / tiếp theo / blocker / link PR. Chủ module chịu trách nhiệm sửa lỗi phần mình.
+
+Không commit môi trường ảo, cache, mật khẩu, token, video lớn hoặc kết quả tạm. Giữ file đề gốc tại máy. Không thay NotImplementedError bằng kết quả giả.
+
+Python dùng tên tiếng Anh và type hints. Chỉ dùng thư viện hỗ trợ, không thay thuật toán chính bằng thư viện có sẵn. docs/ai-usage.md tiếp tục để trống theo yêu cầu nhóm trưởng.

@@ -1,6 +1,6 @@
 # Lộ trình theo yêu cầu đồ án
 
-Các ô dưới đây là công việc chưa hoàn thành, không phải xác nhận đã có tính năng.
+Các ô dưới đây là công việc chưa hoàn thành, không phải xác nhận đã có tính năng. Kế hoạch hiện tại là [14 ngày](team-plan.md), phân công A–E theo năm thành viên đã chốt.
 
 - [ ] Chốt schema JSON, kiểu dữ liệu và kiểm tra tham số.
 - [ ] Giải quyết ROW, COLUMN, NEIGHBORS, EXPLICIT theo thứ tự ổn định.
@@ -8,6 +8,7 @@ Các ô dưới đây là công việc chưa hoàn thành, không phải xác nh
 - [ ] Viết mapping và encoder CNF tổng quát, thống kê biến/clause.
 - [ ] Tự viết DPLL: propagation, conflict, chọn biến ổn định, đệ quy, quay lui, nghiệm đầy đủ, thống kê.
 - [ ] Viết phân loại mọi nhân vật bằng entailment và xử lý KB mâu thuẫn.
+- [ ] A: controller chung cho terminal/GUI/thí nghiệm, phân biệt FORCED/SOLVED/STUCK/INCONSISTENT.
 - [ ] Viết Engine, chấp nhận/từ chối theo proof, restart, public snapshot.
 - [ ] Chạy vòng giải 3x3 trong terminal và ghi trace đầy đủ.
 - [ ] Kiểm tra duy nhất riêng trên toàn bộ clue.
@@ -21,4 +22,16 @@ Các ô dưới đây là công việc chưa hoàn thành, không phải xác nh
 - [ ] Link Google Drive video xem được bằng cửa sổ ẩn danh, không dùng YouTube.
 - [ ] Đóng gói MSSV, hướng dẫn chạy và requirements; kiểm tra giới hạn 20 MB.
 
-Deadline cụ thể và số thành viên chưa được cung cấp; xác nhận theo thông báo lớp.
+## Chủ trì nghiệm thu theo rubric
+
+| Mục của đề | Điểm | Người chủ trì | Mốc mục tiêu |
+| --- | --- | --- | --- |
+| Game và GUI | 10 | Phúc / Thái | Ngày 7–9 |
+| Logic và CNF | 10 | Triệu | Core ngày 5; mở rộng ngày 9 |
+| DPLL | 10 | Vinh | Ngày 5–6 |
+| Logic Agent | 20 | Quỳnh | Terminal ngày 6; đầy đủ ngày 9 |
+| Thí nghiệm | 10 | Phúc, các bên hỗ trợ | Ngày 10–11 |
+| Báo cáo | 30 | Mỗi người viết phần mình, Quỳnh tổng hợp | Nháp ngày 11; PDF ngày 12 |
+| Video | 10 | Thái, cả nhóm hỗ trợ | Ngày 13 |
+
+Nhóm có 5 thành viên. Ngày bắt đầu và deadline chính thức cần đối chiếu thông báo lớp; không suy ra hạn chính thức từ thời gian tạo repo. Ngày 14 dành dự phòng/nộp.
