@@ -6,7 +6,10 @@ Các ô dưới đây là công việc chưa hoàn thành, không phải xác nh
 - [ ] Triển khai loader/validator, kiểm tra tham số và hợp đồng trong thuật toán thật.
 - [ ] Giải quyết ROW, COLUMN, NEIGHBORS, EXPLICIT theo thứ tự ổn định.
 - [ ] Viết semantic evaluator độc lập cho sáu clue bắt buộc.
-- [ ] Viết mapping và encoder CNF tổng quát, thống kê biến/clause.
+- [x] A0: helper mapping row-major dùng chung, có kiểm tra và test.
+- [x] A0: kiểu SubmissionResult, chữ ký PublicClassifier và ngữ cảnh queries khi timeout.
+- [ ] Tích hợp các hợp đồng A0 vào thuật toán Agent/Engine thật.
+- [ ] Viết encoder CNF tổng quát và thống kê biến/clause.
 - [ ] Tự viết DPLL: propagation, conflict, chọn biến ổn định, đệ quy, quay lui, nghiệm đầy đủ, thống kê.
 - [ ] Viết phân loại mọi nhân vật bằng entailment và xử lý KB mâu thuẫn.
 - [ ] A: controller chung cho terminal/GUI/thí nghiệm, phân biệt FORCED/SOLVED/STUCK/INCONSISTENT.

@@ -8,6 +8,8 @@ Repo đích: [PhamQuinh/CSAI-T12-Griductive-Solver](https://github.com/PhamQuinh
 
 Đây là **bộ khung để nhóm triển khai**, chưa phải game chơi được. Encoder, DPLL, Engine, Agent và GUI còn `NotImplementedError`. Bộ quy ước chung đã được chốt ở tài liệu kiến trúc; đổi hợp đồng phải trao đổi với bên sử dụng.
 
+A0 đã có mapping dùng chung, kiểu kết quả submit và ngữ cảnh timeout; thuật toán Agent/Engine vẫn chưa triển khai.
+
 `--check` chỉ kiểm tra import; không chứng minh thuật toán đúng. Đã có puzzle demo 3×3 được vét cạn kiểm chứng và bộ kiểm tra fixture/export trace. Chưa có số liệu thực nghiệm, báo cáo PDF hoặc video. Biên bản Word hiện có trong `report/`.
 
 ## Thành viên và tài liệu
@@ -50,7 +52,7 @@ Source/
   README.md                   E — hướng dẫn chạy
   requirements.txt            E — dependencies
   griductive/
-    core/                     A: models; D: regions
+    core/                     A: models/errors/variables; D: regions
     sat/                      B — DPLL
     logic/                    C — CNF/encoder/semantics; B — uniqueness
     agent/                    A — entailment và trace
@@ -64,7 +66,7 @@ docs/                        Kế hoạch, kiến trúc, checklist, đóng góp
 report/                      Biên bản, nguồn báo cáo và tài liệu video
 ```
 
-Dữ liệu có demo_3x3_chain.json. Tests có oracle độc lập kiểm chứng fixture và kiểm tra export trace; chưa kiểm chứng các thuật toán chính vì chúng chưa triển khai.
+Dữ liệu có demo_3x3_chain.json. Tests có oracle độc lập kiểm chứng fixture, export trace, mapping và biên dữ liệu chung; chưa kiểm chứng các thuật toán chính vì chúng chưa triển khai.
 
 ## Quy tắc cốt lõi
 

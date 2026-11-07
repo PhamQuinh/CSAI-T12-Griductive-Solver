@@ -18,5 +18,5 @@ def encode_clues(
 
 
 def encode_public_state(state: PublicState) -> CNF:
-    """Use stable row-major IDs and separate auxiliary IDs from character IDs."""
+    """Use core.variables IDs; separate auxiliary IDs from character IDs."""
     raise NotImplementedError("Implement core clue encodings and unit verdicts")
