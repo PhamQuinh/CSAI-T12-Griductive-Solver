@@ -1,6 +1,6 @@
 # Kiến trúc và hợp đồng giao tiếp
 
-Đây là hợp đồng phiên bản đầu đã được chốt cho nhóm triển khai. LogicAgent đã có triển khai độc lập; Encoder, DPLL, Engine và controller vẫn chưa tích hợp. Không coi test oracle là solver production.
+Đây là hợp đồng phiên bản đầu đã được chốt cho nhóm triển khai. LogicAgent và controller đã có triển khai độc lập; Encoder, DPLL, Engine và GUI thật vẫn chưa tích hợp. Không coi test oracle là solver production.
 
 ## Ranh giới dữ liệu
 
@@ -30,7 +30,9 @@ Quỳnh: Agent/controller/main và các hợp đồng chung core/models, core/er
 | next_move(state) → MoveDecision | Quỳnh | FORCED có cell/verdict; các terminal state tách riêng |
 | GameEngine(puzzle, classify_public=agent.classify) | Phúc / Quỳnh | Hàm phân loại được truyền vào, không đưa Puzzle vào Agent |
 | public_state / submit / restart | Phúc | submit trả SubmissionResult; rejected submission không mutate |
-| GameController.hint / step | Quỳnh | Hint không reveal; step tối đa một reveal được chấp nhận, lưu trace |
+| GameController(engine, agent, puzzle_id=...) | Quỳnh | Khởi tạo phiên từ public snapshot; không đọc private puzzle |
+| hint / step / iter_solve | Quỳnh | Hint không reveal; step tối đa một accepted reveal; iterator dùng chung GUI/runner |
+| start_session / restart / export_trace | Quỳnh | Reset phiên rõ ràng, không trộn trace và không replay SAT khi xuất |
 
 Mapping và SubmissionResult đã có kiểm tra runtime ở A0. Các hợp đồng thuật toán vẫn là khung phối hợp, chưa có validation runtime cho mọi dataclass. Validator phải từ chối UNKNOWN ở hidden_status, known_verdicts và FACT; UNKNOWN chỉ dùng cho phân loại. Không dùng bool False làm trạng thái chưa biết.
 
@@ -191,3 +193,49 @@ Mỗi query ghi lại caller, assumptions, outcome và stats thật. Input state
 next_move gọi classify đúng một lần, ưu tiên INCONSISTENT trước SOLVED, rồi chọn forced đầu tiên theo row-major hoặc STUCK. Kết quả mang lại toàn bộ queries đã chạy, không replay SAT để ghi log. Snapshot có mọi status nhưng KB mâu thuẫn phải là INCONSISTENT, không SOLVED.
 
 Các kiểm thử test_agent.py dùng CNF nhỏ cố định và ExhaustiveSatOracle từ tests/support_agent.py, không gọi Encoder/DPLL thật. Oracle giới hạn 12 biến, không triển khai deadline production và không tạo thống kê DPLL giả. Tuyệt đối không import tests vào Source hoặc đưa các stats của oracle vào bảng thí nghiệm.
+
+## Controller — A4 đến A6
+
+GameController nằm trong application/controller.py. PublicGame và MoveAgent là Protocol cho các phương thức công khai; Engine/Agent thật hoặc test doubles đều dùng được, không dùng test doubles làm fallback.
+
+```python
+controller = GameController(engine, agent, puzzle_id=puzzle.id)
+hint = controller.hint()
+for decision in controller.iter_solve():
+    # GUI cập nhật trạng thái giữa các bước; runner không có delay.
+    pass
+controller.export_trace(path)
+```
+
+Đây là ví dụ giao tiếp, chưa phải demo end-to-end với DPLL/Encoder/Engine thật. puzzle_id do bên khởi tạo truyền từ metadata đã load; controller không đọc engine._puzzle.
+
+### Phiên và các phương thức
+
+- Constructor kiểm tra puzzle_id, đọc snapshot và tự gọi start_session. trace hiện là DeductionTrace, không còn là list đơn thuần; đọc controller.trace.steps để lấy các bước.
+- start_session lấy public state hiện tại, tạo mapping/trace mới nhưng không Restart Engine. Dùng sau khi người dùng chơi thủ công rồi chuyển sang Auto Solve, hoặc muốn đo một lượt mới.
+- hint lấy snapshot hiện tại và gọi Agent, không submit hoặc sửa trace. Timeout từ Hint truyền cho UI và không tính vào lượt Auto Solve.
+- step gọi Agent một lần, submit tối đa một verdict, kiểm tra kết quả/public snapshot sau rồi ghi đúng một step. FORCED trả về là bước vừa thực hiện; lần gọi tiếp có thể kết thúc SOLVED.
+- iter_solve trả iterator cho cùng phiên tại lúc tạo. Mỗi lần lấy phần tử thực hiện một step, gồm cả terminal decision cuối. Không tự tạo thread, delay hoặc gọi Tkinter. Ngừng lấy phần tử là tạm dừng; tiếp tục iterator để đi tiếp.
+- terminal decision được cache sau khi ghi final_queries, gọi lại step không lặp SAT hoặc thêm final queries lần nữa. Khi trace đã TIMEOUT/ERROR, phải start_session hoặc restart trước khi thử lại.
+- restart gọi Engine.restart trước, đọc snapshot hợp lệ rồi mới thay trace. Nếu Engine lỗi, không xóa lịch sử đã có. Controller không rollback nội bộ Engine bị lỗi.
+- export_trace dùng write_trace dưới khóa, không chạy lại SAT. Bên gọi tạo thư mục cha nếu chưa có; lỗi I/O được truyền ra.
+
+### Kiểm tra và ngăn trộn phiên
+
+validate_public_state trong core/models.py dùng chung cho Agent/controller: metadata phủ đủ bảng, known verdict xác định và không trùng, clue IDs không trùng, các collection ngoài là tuple. Nó không kiểm tra semantics của clue hoặc tính duy nhất, những phần đó vẫn thuộc Encoder/loader/validator.
+
+Controller kiểm tra decision có trạng thái/ô/verdict hợp lệ và đúng query caller. Một verdict FORCED bị Engine từ chối là lỗi tích hợp (ERROR), không phải bước hợp lệ. Controller giữ queries đã biết, không ghi accepted step giả. Các lỗi không cung cấp đầy đủ measurements chỉ giữ phần có được; runner phải để trống số liệu chưa biết, không xem tổng trace từng phần là số đo đầy đủ của lượt lỗi.
+
+Sau ACCEPTED, snapshot phải giữ nguyên board metadata, thêm đúng verdict đã nộp, giữ nguyên clue cũ và thêm đúng một clue khớp SubmissionResult. Không suy ra clue owner từ ID (ID không bắt buộc mang tên ô). Không đúng thì ERROR; controller không đọc secret state để sửa hoặc rollback.
+
+Nếu Engine bị đổi ngoài controller, step từ chối trước khi suy luận và yêu cầu start_session. Không tự reset vì sẽ làm mất lịch sử không báo trước. Hint vẫn có thể đọc snapshot hiện tại mà không thay phiên.
+
+Các thao tác controller dùng khóa không chờ: lời gọi đồng thời/reentrant nhận InvalidActionError để GUI không bị block. Khóa chỉ bảo vệ thao tác đi qua controller; Thái phải vô hiệu thao tác manual/Load trong lúc worker đang chạy. Không cập nhật widget từ worker.
+
+Restart/start_session tăng định danh phiên. Iterator cũ không được tiếp tục sang phiên mới, kể cả nó chưa từng được next. Load puzzle khác phải tạo Engine/controller mới rồi thay UI sau khi khởi tạo thành công; không đổi engine/puzzle_id trên controller đang dùng.
+
+Timeout phải mang query context đúng caller và query TIMEOUT cuối. Thiếu/sai context là lỗi hợp đồng ERROR; không bịa assumptions hoặc thống kê để lấp chỗ trống. Với timeout hợp lệ, final_queries giữ Agent + Engine queries đúng một lần và giữ nguyên exception gốc cho caller xử lý.
+
+### Phạm vi kiểm thử
+
+Test controller thực thi luồng với public snapshots/scripted responses; có một ca dùng LogicAgent thật + fixed CNF + SAT oracle, và một ca đi đủ chuỗi 8 reveal với fixture thật nhưng quyết định/submit scripted. Chúng kiểm tra điều phối, không chứng minh Encoder/DPLL/Engine production đã hoạt động hoặc puzzle được giải bằng toàn bộ module thật. Không dùng stats của test doubles trong báo cáo thí nghiệm.

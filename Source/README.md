@@ -1,6 +1,6 @@
 # Hướng dẫn chạy mã nguồn
 
-Chưa có game GUI/DPLL chạy được. LogicAgent đã triển khai và có test độc lập bằng các dependency được truyền vào; DPLL/Encoder/Engine thật chưa hoàn thành. Test oracle không được dùng làm fallback trong chương trình. Python 3.11 trở lên; chưa cần package ngoài thư viện chuẩn. Không có lệnh giả để hiển thị một kết quả giải sẵn.
+Chưa có game GUI/DPLL chạy được. LogicAgent đã triển khai và có test độc lập bằng các dependency được truyền vào; DPLL/Encoder/Engine thật chưa hoàn thành. Controller cũng đã có triển khai độc lập với phiên trace/Hint/Step/iter_solve/Restart. Test oracle và scripted Engine không được dùng làm fallback trong chương trình. Python 3.11 trở lên; chưa cần package ngoài thư viện chuẩn. Không có lệnh giả để hiển thị một kết quả giải sẵn.
 
 ## Chạy từ gốc repo
 

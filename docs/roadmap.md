@@ -13,9 +13,11 @@ Các ô dưới đây là công việc chưa hoàn thành, không phải xác nh
 - [ ] Tự viết DPLL: propagation, conflict, chọn biến ổn định, đệ quy, quay lui, nghiệm đầy đủ, thống kê.
 - [x] A1–A3: Agent phân loại bằng entailment, chọn bước và xử lý consistency/timeout; đã kiểm thử độc lập.
 - [ ] Nghiệm thu Agent với Encoder/DPLL thật và public state của Engine thật.
-- [ ] A: controller chung cho terminal/GUI/thí nghiệm, phân biệt FORCED/SOLVED/STUCK/INCONSISTENT.
+- [x] A4–A6: controller Hint/Step/iter_solve, Restart, phiên và export trace; test bằng public-only scripted ports.
+- [ ] Ghép controller với Engine/GUI/runner thật và nghiệm thu end-to-end.
 - [ ] Viết Engine, chấp nhận/từ chối theo proof, restart, public snapshot.
-- [ ] Chạy vòng giải 3x3 trong terminal và ghi trace đầy đủ.
+- [x] Chạy chuỗi điều phối 8 reveal của fixture 3×3 bằng scripted ports và kiểm tra trace.
+- [ ] Chạy vòng giải 3×3 với Encoder/DPLL/Engine thật trong terminal, ghi trace đầy đủ.
 - [ ] Kiểm tra duy nhất riêng trên toàn bộ clue.
 - [ ] Chốt và triển khai ít nhất hai mở rộng khác nhau.
 - [ ] GUI: bảng, tọa độ, tên/nghề, thẻ, hai verdict, highlight clue.
