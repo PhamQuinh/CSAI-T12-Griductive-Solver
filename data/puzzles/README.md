@@ -49,3 +49,15 @@ Chuỗi 8 reveal: B1 CRIMINAL → C1 CRIMINAL → A2 INNOCENT → B2 INNOCENT �
 Màn này cố ý đơn giản cho tích hợp, chưa bao phủ AT_LEAST/AT_MOST/PARITY hoặc mọi loại vùng. Những phần đó cần puzzle/test riêng.
 
 Kết quả nghiệm thu máy đọc nằm ở tests/fixtures/demo_3x3_chain_expected.json. Reference CNF trong tests chỉ để đối chiếu, không được dùng trong runtime thay Encoder. Mỗi ca submit ban đầu phải chạy từ game mới/Restart.
+
+## Danh Sách 6 Puzzle Chuẩn Hóa Đã Được Kiểm Định (Day 1 Task D)
+
+Toàn bộ 6 puzzle dưới đây đã vượt qua pipeline kiểm định 3 lớp trong `tests/test_dataset_verification.py` (Clue Truth, Full Clue Uniqueness $N=1$, và Sequential Solvability từ `initially_revealed`):
+
+1. **`demo_3x3_chain.json` (3×3):** Chuỗi 8 reveals liên hoàn, tích hợp cơ bản giữa FACT, SAME, DIFFERENT và EXPLICIT.
+2. **`puzzle_3x3_counting.json` (3×3):** Khai thác các manh mối đếm số lượng tội phạm (`EXACTLY`, `AT_LEAST`, `AT_MOST`) trên các vùng `ROW`, `COLUMN`, `NEIGHBORS`, và `EXPLICIT`.
+3. **`puzzle_3x3_extensions.json` (3×3):** Khai thác chuyên sâu 2 tính năng mở rộng: vùng giao nhau `COMMON_NEIGHBORS` và manh mối tính chẵn lẻ `PARITY`.
+4. **`puzzle_4x4_basic.json` (4×4):** Bàn cờ 16 ô kết hợp `FACT`, `SAME`, `DIFFERENT`, `ROW`, và `COLUMN`.
+5. **`puzzle_4x4_mixed.json` (4×4):** Bàn cờ 16 ô phối hợp các manh mối đếm (`EXACTLY`, `AT_LEAST`, `AT_MOST`) và vùng lân cận `NEIGHBORS`.
+6. **`puzzle_4x4_extensions.json` (4×4):** Bàn cờ 16 ô bao phủ đầy đủ toàn bộ 6 loại manh mối cơ bản cùng 2 phần mở rộng `PARITY` và `COMMON_NEIGHBORS`.
+
