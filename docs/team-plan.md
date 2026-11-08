@@ -34,6 +34,8 @@ Email và theo dõi kết quả thực tế: [contributions.md](contributions.md
 
 Nghiệm thu: Agent không nhận Puzzle/Card, không dùng một model làm proof; giải 3×3 theo quá trình mở thẻ và dừng đúng khi kẹt/mâu thuẫn.
 
+Tiến độ kỹ thuật: A0 đã có hợp đồng và mapping; A1–A3 đã có dependency injection, classify/next_move và test oracle độc lập. Controller/Hint, reveal loop, GUI và các dependency thật chưa nghiệm thu. Không hiểu phần A đã hoàn thành toàn bộ chỉ từ các unit test.
+
 ## Task B — Vinh
 
 1. DPLL tự viết: unit propagation, conflict, chọn biến ổn định, branching/backtracking, model đầy đủ.

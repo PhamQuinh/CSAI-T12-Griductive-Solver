@@ -19,10 +19,10 @@ def main() -> int:
     if args.check:
         for name in MODULES:
             import_module(f"griductive.{name}")
-        print(f"OK: {len(MODULES)} modules imported. Algorithms and GUI are not implemented.")
+        print(f"OK: {len(MODULES)} modules imported. Import check only; no solver/game execution.")
         return 0
     parser.print_help()
-    print("\nScaffold only. Start with core models, regions, encoder, and DPLL.")
+    print("\nGame integration pending: Encoder, DPLL, Engine and GUI are not implemented.")
     return 0
 
 

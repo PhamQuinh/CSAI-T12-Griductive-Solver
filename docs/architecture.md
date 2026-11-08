@@ -1,6 +1,6 @@
 # Kiến trúc và hợp đồng giao tiếp
 
-Đây là hợp đồng phiên bản đầu đã được chốt cho nhóm triển khai. Nó không khẳng định thuật toán đã chạy; các thuật toán chính vẫn báo NotImplementedError.
+Đây là hợp đồng phiên bản đầu đã được chốt cho nhóm triển khai. LogicAgent đã có triển khai độc lập; Encoder, DPLL, Engine và controller vẫn chưa tích hợp. Không coi test oracle là solver production.
 
 ## Ranh giới dữ liệu
 
@@ -132,7 +132,7 @@ agent = LogicAgent()
 engine = GameEngine(puzzle, classify_public=agent.classify)
 ```
 
-Đây là ví dụ wiring, chưa phải demo game chạy được. Agent.classify vẫn là stub ở A0. PublicClassifier là Protocol mô tả hàm nhận PublicState và keyword caller; không nhận Puzzle/Engine. Engine sau khi kiểm tra thao tác phải gọi:
+Đây là ví dụ wiring, chưa phải demo game chạy được. Agent.classify đã có triển khai; các dependency Encoder/DPLL và thuật toán Engine vẫn chưa xong. PublicClassifier là Protocol mô tả hàm nhận PublicState và keyword caller; không nhận Puzzle/Engine. Engine sau khi kiểm tra thao tác phải gọi:
 
 ```python
 classification = self._classify_public(
@@ -166,7 +166,7 @@ raise SolverTimeoutError(
 ) from error
 ```
 
-Đoạn này là hợp đồng cho A1/A2 triển khai, chưa có bộ bọc classify trong A0. Khi được Engine gọi, tất cả queries của lần classify đó gắn ENGINE; Engine truyền lỗi tiếp và không mutate state.
+Đoạn này đã được hiện thực trong bộ bọc truy vấn của LogicAgent; bộ bọc mới không viết thay thuật toán DPLL. Khi được Engine gọi, tất cả queries của lần classify đó gắn ENGINE; Engine truyền lỗi tiếp và không mutate state.
 
 - Timeout tại Agent: controller ghi error.queries vào final_queries.
 - Timeout khi Engine verify: controller ghi decision.queries của Agent + error.queries của Engine.
@@ -175,3 +175,19 @@ raise SolverTimeoutError(
 - Với lỗi bất ngờ chỉ báo số liệu đã biết, không tạo stats 0 giả hoặc giả kết luận UNSAT.
 
 Test mapping/biên trả kết quả/timeout nằm trong tests/test_variables.py và tests/test_shared_contracts.py. Agent/controller/Engine vẫn cần kiểm thử hành vi riêng khi triển khai.
+
+## LogicAgent — A1 đến A3
+
+LogicAgent nhận keyword encoder, sat_solver, sat_timeout_seconds. Bỏ qua hai dependency đầu thì dùng encode_public_state và solve của dự án; khi chúng chưa triển khai, lỗi đó được truyền ra, không có nhánh giải giả.
+
+StateEncoder/SatSolver là Protocol mô tả chữ ký hàm; không cần thư viện DI. Có thể truyền hàm hoặc callable object. sat_timeout_seconds là giới hạn cho **từng SAT call**, None là không giới hạn; không phải giới hạn toàn phiên. Runner có thể truyền solver wrapper giới hạn thêm theo thời gian còn lại của toàn phiên khi Phúc triển khai.
+
+classify chỉ nhận PublicState đúng kiểu, kiểm tra metadata phủ đủ bảng và known verdict xác định/không trùng. Không đánh giá lại semantics của clue, việc đó thuộc Encoder. Thứ tự characters đầu vào không quyết định thứ tự phân loại. Encoder được gọi một lần cho mỗi classify; primary_count bắt buộc size*size, auxiliary_count không âm.
+
+Sau consistency query (), Agent gọi (-variable,) rồi (variable,) cho mọi người chưa giải, kể cả đã tìm được một bước forced trước đó. Base KB UNSAT thì dừng với consistent=False; không dùng các phép phản chứng tiếp. Khi KB SAT, cả hai giả sử UNSAT là lỗi hợp đồng solver, báo RuntimeError thay vì trả một verdict tùy ý.
+
+Mỗi query ghi lại caller, assumptions, outcome và stats thật. Input state/CNF không bị Agent sửa; queries được tạo riêng từng classify. Timeout tạo lỗi mới có ngữ cảnh và giữ nguyên nguyên nhân qua `raise ... from error`. Lỗi encoder/solver khác được truyền ra, không đổi thành UNKNOWN.
+
+next_move gọi classify đúng một lần, ưu tiên INCONSISTENT trước SOLVED, rồi chọn forced đầu tiên theo row-major hoặc STUCK. Kết quả mang lại toàn bộ queries đã chạy, không replay SAT để ghi log. Snapshot có mọi status nhưng KB mâu thuẫn phải là INCONSISTENT, không SOLVED.
+
+Các kiểm thử test_agent.py dùng CNF nhỏ cố định và ExhaustiveSatOracle từ tests/support_agent.py, không gọi Encoder/DPLL thật. Oracle giới hạn 12 biến, không triển khai deadline production và không tạo thống kê DPLL giả. Tuyệt đối không import tests vào Source hoặc đưa các stats của oracle vào bảng thí nghiệm.
