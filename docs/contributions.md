@@ -16,7 +16,7 @@ Không đánh dấu hoàn thành vì đã có bộ khung. Bổ sung PR/commit, �
 
 | Thành viên | Nhiệm vụ | Bằng chứng / PR | Tỷ lệ hoàn thành |
 | --- | --- | --- | --- |
-| Quỳnh | Agent, controller, tích hợp, tổng hợp | A0 eeddc4f; Agent cafb8ee; controller f7d09de (commit cục bộ); bản nguồn báo cáo và bàn giao đã có | Chưa đánh giá |
+| Quỳnh | Agent, controller, tích hợp, tổng hợp | A0 [PR #2](https://github.com/PhamQuinh/CSAI-T12-Griductive-Solver/pull/2) và Agent [PR #3](https://github.com/PhamQuinh/CSAI-T12-Griductive-Solver/pull/3) đã merge; controller/bàn giao/báo cáo nguồn trên feature/game-controller đang chuẩn bị PR | Chưa đánh giá |
 | Vinh | DPLL, uniqueness, stats | Chưa đánh giá | Chưa đánh giá |
 | Triệu | Encoder, semantics, PARITY | Chưa đánh giá | Chưa đánh giá |
 | Phúc | Engine, vùng, puzzle, thí nghiệm | Chưa đánh giá | Chưa đánh giá |
@@ -24,4 +24,4 @@ Không đánh dấu hoàn thành vì đã có bộ khung. Bổ sung PR/commit, �
 
 Tỷ lệ hoàn thành tính trên nhiệm vụ được giao, không chia đều thành 20%. Mọi thành viên có thể hoàn thành 100% phần mình. Theo ví dụ đề: điểm nhóm 9,0 và tỷ lệ 90% cho điểm cá nhân 8,1. Đánh giá theo kết quả thực tế khi tổng kết.
 
-Các commit Task A nêu trên chưa có PR/push ở thời điểm cập nhật; không gắn link GitHub giả. Đã có test độc lập, còn chờ tích hợp thật, số liệu và báo cáo PDF chung. Không suy ra phần trăm hoàn thành từ số test hoặc số commit. Kết quả của thành viên khác cần cập nhật từ PR/bàn giao thực tế, không kết luận từ việc chưa thấy trên main.
+A0 và Agent đã được xác nhận merge; controller chưa được xác nhận merge ở thời điểm cập nhật. Đã có test độc lập, còn chờ tích hợp thật, số liệu và báo cáo PDF chung. Không suy ra phần trăm hoàn thành từ số test hoặc số commit. Kết quả của thành viên khác cần cập nhật từ PR/bàn giao thực tế, không kết luận từ việc chưa thấy trên main.

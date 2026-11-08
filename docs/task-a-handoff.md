@@ -6,13 +6,13 @@ Tài liệu ngắn để nối phần của Quỳnh với B/C/D/E. Chi tiết h�
 
 Phần làm độc lập đã có: mapping/kiểu dữ liệu dùng chung, LogicAgent, controller, phiên trace và xuất JSON. Encoder, DPLL, Engine và GUI trong bản đang đối chiếu vẫn là stub. Việc chưa thấy triển khai trên main không có nghĩa các thành viên chưa làm trên nhánh riêng.
 
-Các nhánh cục bộ phụ thuộc theo thứ tự:
+Các nhánh Task A phụ thuộc theo thứ tự:
 
-1. feature/task-a-contracts: hợp đồng A0 và mapping.
-2. feature/logic-agent: Agent, kế thừa A0.
-3. feature/game-controller: controller, tài liệu bàn giao và báo cáo nguồn, kế thừa Agent.
+1. feature/task-a-contracts: hợp đồng A0 và mapping — đã merge qua PR #2.
+2. feature/logic-agent: Agent, kế thừa A0 — đã merge qua PR #3.
+3. feature/game-controller: controller, tài liệu bàn giao và báo cáo nguồn, kế thừa Agent — chuẩn bị PR tiếp theo, chưa merge tại thời điểm cập nhật.
 
-Các phần Task A mới này chưa được push khi lập bản bàn giao. Không yêu cầu thành viên gọi API mới khi họ chưa có commit tương ứng. Khi đưa lên GitHub, merge theo thứ tự trên. Nếu squash/rebase merge, phải đối chiếu lại ancestry của nhánh kế tiếp trước khi mở PR; không tự force-push nhánh chung.
+A0 và Agent đã có trên main. Phần controller và các tài liệu mới chỉ trở thành bản chung sau khi PR controller được merge. Không yêu cầu thành viên gọi API mới khi họ chưa có commit tương ứng. Merge theo thứ tự trên. Nếu squash/rebase merge, phải đối chiếu lại ancestry của nhánh kế tiếp trước khi mở PR; không tự force-push nhánh chung.
 
 ## Vinh — SAT solver
 
