@@ -29,7 +29,7 @@ $env:PYTHONPATH = (Resolve-Path Source).Path
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-Hiện discover chạy bộ kiểm tra fixture, export, mapping, hợp đồng A0 và thuật toán Agent độc lập. Test thuật toán chính được bổ sung khi từng thành viên triển khai; không dùng test bỏ qua hoặc assert NotImplementedError thay kiểm thử tính đúng.
+Hiện discover chạy fixture, export, mapping, hợp đồng A0, Agent độc lập và controller bằng scripted ports. Test thuật toán chính được bổ sung khi từng thành viên triển khai; không dùng test bỏ qua hoặc assert NotImplementedError thay kiểm thử tính đúng.
 
 ## Nghiệm thu tích hợp chung
 
@@ -52,4 +52,12 @@ test_sample_puzzle.py hiện tự liệt kê 512 assignments và đánh giá b�
 - support_agent.py chỉ dành cho tests. Oracle thử tối đa 12 biến, trả model đầy đủ, ghi timeout được yêu cầu để kiểm tra forwarding nhưng không tự thực thi deadline production; các bộ đếm DPLL không được giả lập để làm số liệu.
 - CNF reference trong test chỉ là đầu vào đối chiếu. Không dùng các formula/test helper này thay bộ Encoder production.
 - Các test next_move kiểm tra đủ FORCED/SOLVED/STUCK/INCONSISTENT và không gọi classify/SAT hai lần chỉ để chọn bước.
-- Encoder/DPLL/Engine/GUI thật và toàn bộ reveal loop chưa được nghiệm thu bởi các test này. Controller/Hint sẽ được triển khai ở bước tiếp theo.
+- Encoder/DPLL/Engine/GUI thật và toàn bộ reveal loop chưa được nghiệm thu bởi các test này. Controller/Hint đã có test riêng với scripted public ports, xem phần dưới; vẫn chưa có Engine/DPLL/Encoder thật.
+
+## Kiểm thử controller A4 đến A6
+
+- test_controller.py gọi controller thật với ScriptedGame và Agent thay thế; kiểm tra Hint không mutate, accepted/rejected transition, terminal states, timeout/query context, export, restart và quản lý phiên.
+- Một ca dùng Agent thật + fixed CNF + ExhaustiveSatOracle, một ca theo đúng 8 reveal và clue payload của demo_3x3_chain bằng scripted decisions/submissions. Không gọi test giả là kết quả giải production.
+- support_controller.py chỉ cho test: không kiểm tra proof hoặc đọc đáp án để thay Engine thật. Các queries/stats tạo sẵn là dữ liệu kiểm thử giao thức, không phải số liệu thí nghiệm.
+- Có ca thread đồng bộ bằng Event để kiểm tra Hint/Restart/start_session bị từ chối trong khi step chạy; không phụ thuộc sleep. Iterator bị vô hiệu sau đổi phiên, trace cũ vẫn giữ được để xem lại.
+- validate_public_state dùng chung cho Agent/controller, không phải validator đầy đủ cho mọi clue. Các test real Engine phải xác nhận không mutate trước proof và không lộ clue khi từ chối.

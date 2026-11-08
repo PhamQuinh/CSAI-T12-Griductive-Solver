@@ -5,9 +5,9 @@ from enum import Enum
 from math import isfinite
 from typing import Protocol
 
-from griductive.core.errors import PuzzleValidationError, SolverTimeoutError
-from griductive.core.models import Character, PublicState, Verdict
-from griductive.core.variables import cell_to_variable, ordered_cells
+from griductive.core.errors import SolverTimeoutError
+from griductive.core.models import PublicState, Verdict, validate_public_state
+from griductive.core.variables import cell_to_variable
 from griductive.logic.cnf import CNF, Literal
 from griductive.logic.encoder import encode_public_state
 from griductive.sat.dpll import SatResult, solve
@@ -93,32 +93,6 @@ class LogicAgent:
         self._sat_solver = solve if sat_solver is None else sat_solver
         self._sat_timeout_seconds = sat_timeout_seconds
 
-    @staticmethod
-    def _unresolved_cells(state: PublicState) -> tuple[str, ...]:
-        """Check public board metadata, not clue semantics (the encoder's task)."""
-        if type(state) is not PublicState:
-            raise TypeError("LogicAgent accepts a PublicState, not a complete puzzle")
-        cells = ordered_cells(state.size)
-        if not all(isinstance(character, Character) for character in state.characters):
-            raise PuzzleValidationError("Public characters must be Character objects")
-        supplied = tuple(character.cell for character in state.characters)
-        for cell in supplied:
-            cell_to_variable(cell, state.size)
-        if len(supplied) != len(cells) or set(supplied) != set(cells):
-            raise PuzzleValidationError("Public characters must cover the board exactly once")
-        known = set()
-        for item in state.known_verdicts:
-            if not isinstance(item, tuple) or len(item) != 2:
-                raise PuzzleValidationError("Known verdicts must be (cell, Verdict) pairs")
-            cell, verdict = item
-            cell_to_variable(cell, state.size)
-            if cell in known:
-                raise PuzzleValidationError(f"Duplicate known verdict for {cell}")
-            if not isinstance(verdict, Verdict) or verdict is Verdict.UNKNOWN:
-                raise PuzzleValidationError(f"Known verdict for {cell} must be determined")
-            known.add(cell)
-        return tuple(cell for cell in cells if cell not in known)
-
     def _query(
         self, cnf: CNF, assumptions: tuple[Literal, ...],
         caller: QueryCaller, queries: list[SatQuery],
@@ -152,7 +126,7 @@ class LogicAgent:
         """
         if not isinstance(caller, QueryCaller):
             raise TypeError("caller must be QueryCaller.AGENT or QueryCaller.ENGINE")
-        unresolved = self._unresolved_cells(state)
+        unresolved = validate_public_state(state)
         cnf = self._encoder(state)
         if not isinstance(cnf, CNF):
             raise TypeError("Encoder must return CNF")

@@ -8,7 +8,7 @@ Repo đích: [PhamQuinh/CSAI-T12-Griductive-Solver](https://github.com/PhamQuinh
 
 Dự án **chưa phải game chơi được**. LogicAgent đã có classify/next_move và kiểm thử độc lập; Encoder, DPLL, Engine và GUI vẫn còn `NotImplementedError`. Bộ quy ước chung đã được chốt ở tài liệu kiến trúc; đổi hợp đồng phải trao đổi với bên sử dụng.
 
-A0 đã có mapping, kiểu kết quả submit và ngữ cảnh timeout. Agent dùng được các hàm mã hóa/SAT truyền vào; mặc định vẫn gọi entry point thật của Triệu/Vinh, không dùng test oracle làm fallback. Controller và tích hợp game chưa triển khai.
+A0 đã có mapping, kiểu kết quả submit và ngữ cảnh timeout. Agent dùng được các hàm mã hóa/SAT truyền vào; mặc định vẫn gọi entry point thật của Triệu/Vinh, không dùng test oracle làm fallback. Controller đã có Hint/Step/Auto Solve iterator, phiên trace và Restart; kiểm thử bằng public-only scripted Engine. Tích hợp game thật chưa hoàn thành.
 
 `--check` chỉ kiểm tra import; không chứng minh thuật toán đúng. Đã có puzzle demo 3×3 được vét cạn kiểm chứng và bộ kiểm tra fixture/export trace. Chưa có số liệu thực nghiệm, báo cáo PDF hoặc video. Biên bản Word hiện có trong `report/`.
 
@@ -29,6 +29,8 @@ A0 đã có mapping, kiểu kết quả submit và ngữ cảnh timeout. Agent d
 3. [Quyền sửa file và cách gửi PR](CONTRIBUTING.md).
 4. [Checklist đối chiếu đề](docs/roadmap.md).
 5. [Thông tin thành viên và đóng góp](docs/contributions.md).
+
+Phần A đã có [hướng dẫn bàn giao cho B/C/D/E](docs/task-a-handoff.md) và [bản nguồn chương báo cáo](report/task-a.md). Tài liệu bàn giao ghi rõ API mới chỉ dùng sau khi các nhánh liên quan được đưa lên và merge; test độc lập chưa thay cho nghiệm thu hệ thống thật.
 
 Ngày 6: giải terminal; ngày 7–8: GUI tích hợp; ngày 9: đủ tính năng và hai mở rộng; ngày 11: số liệu/báo cáo nháp; ngày 13: bản nộp; ngày 14: dự phòng. Đây là mốc tương đối, chưa phải deadline chính thức của lớp.
 
@@ -66,7 +68,7 @@ docs/                        Kế hoạch, kiến trúc, checklist, đóng góp
 report/                      Biên bản, nguồn báo cáo và tài liệu video
 ```
 
-Dữ liệu có demo_3x3_chain.json. Tests kiểm tra fixture, trace, mapping, biên dữ liệu và thuật toán Agent với CNF/oracle độc lập. Đây chưa phải kiểm chứng DPLL/Encoder/Engine thật hoặc game end-to-end.
+Dữ liệu có demo_3x3_chain.json. Tests kiểm tra fixture, trace, mapping, biên dữ liệu, Agent với CNF/oracle độc lập và controller với scripted ports. Đây chưa phải kiểm chứng DPLL/Encoder/Engine thật hoặc game end-to-end.
 
 ## Quy tắc cốt lõi
 
