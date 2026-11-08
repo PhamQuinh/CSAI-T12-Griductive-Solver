@@ -4,7 +4,7 @@
 
 | Người | File/thư mục phụ trách |
 | --- | --- |
-| Quỳnh — A | agent/, application/, Source/main.py; điều phối core/models.py |
+| Quỳnh — A | agent/, application/, Source/main.py; core/variables.py và điều phối core/models.py |
 | Vinh — B | sat/, logic/uniqueness.py |
 | Triệu — C | logic/cnf.py, logic/encoder.py, logic/semantics.py |
 | Phúc — D | game/, core/regions.py, data/puzzles/, experiments/ |
@@ -15,7 +15,7 @@
 ## Phần dùng chung
 
 - Áp dụng hợp đồng PublicState/Clue/Region/CNF/SAT result, lỗi và trạng thái đã ghi trong docs/architecture.md. SatQuery dùng caller/assumptions/outcome/stats; không tự tạo định dạng riêng.
-- Quỳnh gom thay đổi core/models.py và core/errors.py; Phúc/Vinh review lỗi dùng chung. Triệu sửa CNF sau khi thống nhất với Vinh.
+- Quỳnh gom thay đổi core/models.py, core/errors.py và core/variables.py; Triệu review mapping, Phúc/Vinh review lỗi dùng chung. Triệu sửa CNF sau khi thống nhất với Vinh. Cả Encoder và Agent phải gọi mapping helper chung, không sao chép công thức đánh số sang bản khác.
 - Phúc viết region resolver; Triệu/Thái gọi cùng hàm, không tự đếm vùng theo cách khác.
 - Quỳnh viết controller; Phúc dùng cho thí nghiệm, Thái dùng cho GUI. Không viết nhiều vòng giải độc lập.
 - Engine phải kiểm tra proof trên snapshot hiện tại. Agent không import game models hoặc đọc hidden data.

@@ -14,23 +14,25 @@ Luồng: GUI/controller → public_state → Agent → Encoder → DPLL → verd
 
 ## Ownership
 
-Quỳnh: Agent/controller/main và điều phối core/models; Vinh: DPLL/uniqueness; Triệu: CNF/encoding/semantics; Phúc: Engine/loader/regions/dataset/experiments; Thái: GUI/hướng dẫn/video. Xem CONTRIBUTING.md để tránh sửa chồng file.
+Quỳnh: Agent/controller/main và các hợp đồng chung core/models, core/errors, core/variables; Vinh: DPLL/uniqueness; Triệu: CNF/encoding/semantics; Phúc: Engine/loader/regions/dataset/experiments; Thái: GUI/hướng dẫn/video. Xem CONTRIBUTING.md để tránh sửa chồng file.
 
 ## Hợp đồng hiện có
 
 | Giao tiếp | Người làm | Cam kết khi triển khai |
 | --- | --- | --- |
+| ordered_cells / cell_to_variable / variable_to_cell | Quỳnh, Triệu review | Mapping chung trong core/variables.py, không đánh số riêng |
 | resolve_region(region, size) → tuple ô | Phúc | Validate, không trùng, row-major; hàng xóm có đường chéo và loại tâm |
 | evaluate_clue(clue, assignment, size) → bool | Triệu | Assignment đầy đủ; độc lập CNF/SAT |
 | encode_clues(clues, size, known_verdicts) → CNF | Triệu | Encoder dùng chung, tham số hợp lệ, số biến rõ ràng |
 | encode_public_state(state) → CNF | Triệu | Chỉ encode revealed clues + public verdicts |
 | solve(cnf, assumptions) → SatResult | Vinh | SAT có model đầy đủ; không mutate input; thống kê mỗi lời gọi |
-| classify(state) → Classification | Quỳnh | Kiểm tra consistency trước, đủ mọi cell chưa giải |
+| classify(state, caller=AGENT) → Classification | Quỳnh | Kiểm tra consistency trước, đủ mọi cell chưa giải; ghi nhãn caller cho queries |
 | next_move(state) → MoveDecision | Quỳnh | FORCED có cell/verdict; các terminal state tách riêng |
-| public_state / submit / restart | Phúc | Chỉ public data; rejected submission không mutate |
+| GameEngine(puzzle, classify_public=agent.classify) | Phúc / Quỳnh | Hàm phân loại được truyền vào, không đưa Puzzle vào Agent |
+| public_state / submit / restart | Phúc | submit trả SubmissionResult; rejected submission không mutate |
 | GameController.hint / step | Quỳnh | Hint không reveal; step tối đa một reveal được chấp nhận, lưu trace |
 
-Các hợp đồng là khung phối hợp, chưa có validation runtime cho mọi dataclass. Validator phải từ chối UNKNOWN ở hidden_status, known_verdicts và FACT; UNKNOWN chỉ dùng cho phân loại. Không dùng bool False làm trạng thái chưa biết.
+Mapping và SubmissionResult đã có kiểm tra runtime ở A0. Các hợp đồng thuật toán vẫn là khung phối hợp, chưa có validation runtime cho mọi dataclass. Validator phải từ chối UNKNOWN ở hidden_status, known_verdicts và FACT; UNKNOWN chỉ dùng cho phân loại. Không dùng bool False làm trạng thái chưa biết.
 
 ## Biểu diễn manh mối và vùng
 
@@ -55,7 +57,9 @@ FACT/SAME/DIFFERENT không tự gắn ý nghĩa với chủ thẻ. Clue luôn đ
 
 ## CNF và mapping
 
-- Cell cột c (đánh số từ 1), hàng r có ID (r-1)*N+c. Primary IDs là 1..N*N, kể cả biến chưa xuất hiện trong clause.
+- Dùng core.variables. Cell cột c (đánh số từ 1), hàng r có ID (r-1)*N+c. Primary IDs là 1..N*N, kể cả biến chưa xuất hiện trong clause.
+- ordered_cells(size) trả tuple ô row-major; cell_to_variable(cell, size) trả ID; variable_to_cell(variable, size) chỉ nhận ID chính dương, không nhận literal âm hoặc ID phụ.
+- Helper hỗ trợ size nguyên 1..26 theo quy ước một chữ cột A..Z; thí nghiệm đề vẫn là 3×3/4×4, 5×5 tùy chọn. Không nhận bool/float thay int. Cell phải viết hoa và không có số 0 đầu, khoảng trắng hay chuẩn hóa ngầm; sai thì PuzzleValidationError.
 - True là tội phạm; False là vô tội. Literal dương/âm tương ứng biến/phủ định; không dùng literal 0.
 - CNF không clause là True; có clause rỗng là UNSAT. Auxiliary IDs bắt đầu sau N*N, được quản lý chung trong mỗi KB để không va chạm.
 - Cardinality cơ bản dùng mã hóa tổ hợp; PARITY dự kiến XOR chain với auxiliary. Encoder phải tự validate cả khi được gọi ngoài loader.
@@ -76,7 +80,7 @@ Assumptions chỉ thuộc một truy vấn SAT. Agent kiểm tra KB nhất quán
 
 Engine.submit chỉ nhận verdict xác định và cell chưa giải hợp lệ: ACCEPTED thì mở và thêm status/clue; NOT_PROVABLE nếu hai phía còn có thể; CONTRADICTED nếu phía đối lập được chứng minh; INCONSISTENT nếu KB lỗi. Đầu vào sai/already-revealed cần xử lý rõ ở Engine/GUI, không lẫn với kết luận logic. Proof không khớp stored solution là lỗi dữ liệu/hệ thống.
 
-Controller.step trả quyết định FORCED đã được nộp thành công, hoặc terminal status. Lần gọi sau có thể trả SOLVED. Controller ghi trace sau accepted reveal và so sánh snapshot trước/sau để lấy clue mới; không đọc Engine._puzzle. Auto Solve lặp step. Restart/Load phải tạo lại hoặc reset controller/trace để không giữ lịch sử từ màn cũ.
+Controller.step trả quyết định FORCED đã được nộp thành công, hoặc terminal status. Lần gọi sau có thể trả SOLVED. Controller lấy clue mới từ SubmissionResult.revealed_clue và có thể đối chiếu snapshot sau; không đọc Engine._puzzle. Auto Solve lặp step. Restart/Load phải tạo lại hoặc reset controller/trace để không giữ lịch sử từ màn cũ.
 
 Khi triển khai cần chuyển đủ queries/stats từ Agent sang controller cho trace, kể cả truy vấn consistency. Không tái chạy SAT chỉ để bịa lại nhật ký sau bước chơi.
 
@@ -116,3 +120,58 @@ Các kiểu và write_trace nằm trong agent/trace.py, Quỳnh phụ trách. Vi
 Ví dụ pipeline ban đầu của demo_3x3_chain: public biết A1 vô tội và clue_A1; reference CNF (-1) ∧ (1 ∨ 2) ∧ (-1 ∨ -2). KB SAT; giả sử -2 UNSAT; B1 CRIMINAL, các ô khác UNKNOWN. Chọn B1 để mở clue_B1. Nộp B1 INNOCENT trả CONTRADICTED; nộp C1 CRIMINAL trả NOT_PROVABLE dù trùng hidden answer. Các ca từ chối không được đổi public state.
 
 Reference CNF chỉ ở tests/fixtures để nghiệm thu, runtime vẫn tự encode. Xem tests/README.md để phân biệt kiểm chứng fixture với test thuật toán thật. Quy tắc đếm và CSV/metadata chính thức nằm trong experiments/README.md.
+
+## A0 — Hướng dẫn dùng hợp đồng chung
+
+A0 triển khai mapping, kết quả submit và ngữ cảnh timeout; không triển khai Agent, DPLL, Encoder hoặc luật Engine. Thay đổi chữ ký dưới đây cần dùng đồng bộ khi các thành viên triển khai.
+
+### Gọi Engine và Agent
+
+```python
+agent = LogicAgent()
+engine = GameEngine(puzzle, classify_public=agent.classify)
+```
+
+Đây là ví dụ wiring, chưa phải demo game chạy được. Agent.classify vẫn là stub ở A0. PublicClassifier là Protocol mô tả hàm nhận PublicState và keyword caller; không nhận Puzzle/Engine. Engine sau khi kiểm tra thao tác phải gọi:
+
+```python
+classification = self._classify_public(
+    self.public_state(), caller=QueryCaller.ENGINE
+)
+```
+
+Đây phải là một lần phân loại mới, không dùng kết quả Agent/GUI gửi sẵn. Agent không giữ queries/state của lời gọi trước. Phúc ánh xạ classification sang SubmissionStatus, đối chiếu stored solution và chỉ sau đó cập nhật thẻ. Dùng lại classify đầy đủ là lựa chọn đơn giản ban đầu; tối ưu kiểm tra một cell chỉ làm sau khi có test và số liệu.
+
+### SubmissionResult thay enum trả về đơn lẻ
+
+submit(cell, verdict) trả đối tượng trong game/models.py gồm status, queries, revealed_clue. Bên dùng đọc result.status, không so sánh cả result với enum cũ.
+
+- ACCEPTED phải có Clue mới được công khai.
+- NOT_PROVABLE/CONTRADICTED/INCONSISTENT phải có revealed_clue=None.
+- queries là tuple SatQuery có caller=ENGINE, kết quả SAT/UNSAT; timeout phải raise, không trả một kết quả giả.
+- Constructor kiểm tra hình dạng dữ liệu, không chứng minh verdict đúng. Engine vẫn phải triển khai verify thực tế. Các queries rỗng ở đối tượng test không phải lý do bỏ kiểm tra proof trong production.
+- Sai loại đối tượng nội bộ gây TypeError/ValueError; khác InvalidActionError dành cho thao tác người dùng sai.
+
+Controller đưa decision.queries của Agent và result.queries của Engine vào step một lần. Thái đọc result.status cho phản hồi thủ công. Phúc dùng cùng dữ liệu để cộng stats, không chạy lại SAT chỉ để ghi log.
+
+### Giữ lịch sử khi timeout
+
+SolverTimeoutError(stats, queries=()) vẫn tương thích với SolverTimeoutError(stats) của Vinh. stats luôn là partial stats của đúng một SAT call bị timeout, không phải tổng các call trước.
+
+Vinh chỉ raise SolverTimeoutError(partial_stats). Tầng Agent bao lời gọi solver; nếu timeout, nó tạo một SatQuery(caller, assumptions, TIMEOUT, error.stats), rồi raise lỗi có queries của lần classify hiện tại, gồm các query hoàn thành và query timeout cuối. Có thể tạo lỗi mới từ lỗi gốc để giữ nguyên nguyên nhân:
+
+```python
+raise SolverTimeoutError(
+    error.stats, queries=(*completed_queries, timeout_query)
+) from error
+```
+
+Đoạn này là hợp đồng cho A1/A2 triển khai, chưa có bộ bọc classify trong A0. Khi được Engine gọi, tất cả queries của lần classify đó gắn ENGINE; Engine truyền lỗi tiếp và không mutate state.
+
+- Timeout tại Agent: controller ghi error.queries vào final_queries.
+- Timeout khi Engine verify: controller ghi decision.queries của Agent + error.queries của Engine.
+- Không cộng error.stats một lần nữa vì nó đã nằm trong query TIMEOUT cuối.
+- Không gộp queries từ Hint, phiên trước hoặc lời gọi classify trước. Không dựa vào biến toàn cục last_queries.
+- Với lỗi bất ngờ chỉ báo số liệu đã biết, không tạo stats 0 giả hoặc giả kết luận UNSAT.
+
+Test mapping/biên trả kết quả/timeout nằm trong tests/test_variables.py và tests/test_shared_contracts.py. Agent/controller/Engine vẫn cần kiểm thử hành vi riêng khi triển khai.

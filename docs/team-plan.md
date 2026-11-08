@@ -8,7 +8,7 @@ Ngày 1 tính từ ngày nhóm bắt đầu; chưa chốt ngày bắt đầu ho�
 | --- | --- | --- | --- |
 | A | Phạm Trường Quỳnh — Leader | Agent, controller, trace, tích hợp, tổng hợp báo cáo | Giải terminal theo reveal loop; GUI/experiments dùng chung vòng giải |
 | B | Nguyễn Tấn Vinh | DPLL, thống kê SAT, uniqueness | Solver đúng theo oracle nhỏ; nghiệm đầy đủ; no solution/unique/multiple |
-| C | Thân Nguyễn Quang Triệu | Mapping, CNF, semantics, PARITY | Sáu clue tự mã hóa; evaluator độc lập; mở rộng có test và ví dụ |
+| C | Thân Nguyễn Quang Triệu | Tích hợp mapping chung, CNF, semantics, PARITY | Sáu clue tự mã hóa; evaluator độc lập; mở rộng có test và ví dụ |
 | D | Võ Gia Phúc | Engine, loader, vùng, COMMON_NEIGHBORS, puzzle, experiments | Không lộ hidden data; submit/restart đúng; dataset đã kiểm định và số liệu |
 | E | Nguyễn Việt Thái | GUI, hướng dẫn chạy, dependencies, video | Đủ controls, highlight, trace; chạy theo README từ môi trường mới |
 
@@ -25,7 +25,7 @@ Email và theo dõi kết quả thực tế: [contributions.md](contributions.md
 
 ## Task A — Quỳnh
 
-1. Chốt PublicState, kiểu kết quả và hợp đồng với các module khác.
+1. A0: chuẩn bị mapping chung, SubmissionResult, PublicClassifier và timeout query context; công bố hợp đồng trong architecture.md trước khi các phần tích hợp.
 2. Kiểm tra SAT(KB) trước; phân loại mọi người chưa giải bằng giả sử hai phía.
 3. Chọn verdict bắt buộc theo row-major; trả FORCED/SOLVED/STUCK/INCONSISTENT rõ ràng.
 4. Hint không mutate; controller làm một bước, mở thẻ qua Engine, cập nhật KB và lặp cho Auto Solve.
@@ -46,7 +46,7 @@ Mốc: DPLL cơ bản ngày 5, tích hợp ngày 6, uniqueness/stats ngày 9. Vi
 
 ## Task C — Triệu
 
-1. Mapping row-major, auxiliary sau N*N; thống kê biến/clause.
+1. Dùng core.variables do Quỳnh chuẩn bị ở A0, không đánh số lại theo thứ tự input. Quản lý auxiliary sau N*N và thống kê biến/clause.
 2. Sáu encoder cơ bản, counting dùng tổ hợp; k=0/k=n và validation cả khi gọi Encoder trực tiếp.
 3. encode_clues dùng chung; encode_public_state chỉ dùng revealed clues và known verdicts.
 4. Evaluator trực tiếp không gọi CNF/SAT; đối chiếu assignment nhỏ.
