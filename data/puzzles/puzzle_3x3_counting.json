@@ -1,0 +1,173 @@
+{
+  "id": "puzzle_3x3_counting",
+  "size": 3,
+  "cards": [
+    {
+      "character": {
+        "cell": "A1",
+        "name": "Abel",
+        "profession": "Cook"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A1",
+        "kind": "EXACTLY",
+        "k": 3,
+        "region": {
+          "kind": "NEIGHBORS",
+          "cells": [
+            "A1"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "B1",
+        "name": "Bea",
+        "profession": "Guard"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B1",
+        "kind": "AT_MOST",
+        "k": 0,
+        "region": {
+          "kind": "COLUMN",
+          "column": "C"
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "C1",
+        "name": "Clara",
+        "profession": "Clerk"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_C1",
+        "kind": "EXACTLY",
+        "k": 1,
+        "region": {
+          "kind": "ROW",
+          "row": 3
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "A2",
+        "name": "Derek",
+        "profession": "Farmer"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_A2",
+        "kind": "EXACTLY",
+        "k": 1,
+        "region": {
+          "kind": "COLUMN",
+          "column": "A"
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "B2",
+        "name": "Eliza",
+        "profession": "Detective"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B2",
+        "kind": "EXACTLY",
+        "k": 3,
+        "region": {
+          "kind": "NEIGHBORS",
+          "cells": [
+            "B2"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "C2",
+        "name": "Franz",
+        "profession": "Doctor"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_C2",
+        "kind": "AT_MOST",
+        "k": 1,
+        "region": {
+          "kind": "ROW",
+          "row": 1
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "A3",
+        "name": "Grant",
+        "profession": "Banker"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A3",
+        "kind": "AT_LEAST",
+        "k": 3,
+        "region": {
+          "kind": "COLUMN",
+          "column": "B"
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "B3",
+        "name": "Hannah",
+        "profession": "Artist"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B3",
+        "kind": "EXACTLY",
+        "k": 4,
+        "region": {
+          "kind": "EXPLICIT",
+          "cells": [
+            "B1",
+            "A2",
+            "B2",
+            "B3"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "C3",
+        "name": "Ivy",
+        "profession": "Judge"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_C3",
+        "kind": "EXACTLY",
+        "k": 2,
+        "region": {
+          "kind": "NEIGHBORS",
+          "cells": [
+            "C1"
+          ]
+        }
+      }
+    }
+  ],
+  "initially_revealed": [
+    "A1"
+  ]
+}
