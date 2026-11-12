@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import math
 
 from griductive.core.errors import PuzzleValidationError
 from griductive.core.models import (
@@ -16,6 +17,12 @@ from griductive.core.regions import resolve_region
 from griductive.core.variables import cell_to_variable, ordered_cells
 
 from .cnf import CNF, Clause, Literal
+
+# Counting clues use the direct combinatorial encoding, whose size is a binomial
+# coefficient (e.g. EXACTLY k=12 on 25 cells is ~9.7 million clauses). Refuse
+# such clues explicitly instead of exhausting memory. Every clue in the project
+# datasets (3x3, 4x4, optional 5x5 rows/columns/neighbourhoods) is far below it.
+MAX_COMBINATORIAL_CLAUSES = 1_000_000
 
 
 def _encode_xor_gate(x: Literal, y: Literal, z: Literal) -> tuple[Clause, ...]:
@@ -50,17 +57,21 @@ def _encode_single_clue(
     """Validate and convert one structured Clue into CNF clauses, updating next_aux."""
     if not isinstance(clue, Clue):
         raise PuzzleValidationError("Expected Clue instance")
-    if not isinstance(clue.id, str) or not clue.id.strip():
+    if type(clue.id) is not str or not clue.id.strip():
         raise PuzzleValidationError("Clue id must be a nonempty string")
-    if not isinstance(clue.kind, ClueType):
+    if type(clue.kind) is not ClueType:
         raise PuzzleValidationError(f"{clue.id}: Invalid clue kind: {clue.kind!r}")
     if not isinstance(clue.people, tuple):
         raise PuzzleValidationError(f"{clue.id}: Clue people must be a tuple")
 
     if clue.kind is ClueType.FACT:
-        if len(clue.people) != 1 or clue.status not in (Verdict.CRIMINAL, Verdict.INNOCENT):
+        if (
+            len(clue.people) != 1
+            or type(clue.status) is not Verdict
+            or clue.status not in (Verdict.CRIMINAL, Verdict.INNOCENT)
+        ):
             raise PuzzleValidationError(
-                f"{clue.id}: FACT clue must define exactly one person and a determined status"
+                f"{clue.id}: FACT clue must define exactly one person and a determined Verdict status"
             )
         if clue.region is not None or clue.k is not None or clue.odd is not None:
             raise PuzzleValidationError(
@@ -110,6 +121,21 @@ def _encode_single_clue(
                 f"{clue.id}: k={clue.k} for {clue.kind.value} must be between 0 and {len(cells)}"
             )
         region_vars = tuple(cell_to_variable(c, size) for c in cells)
+        n_vars = len(region_vars)
+        if clue.kind is ClueType.AT_LEAST:
+            needed = math.comb(n_vars, n_vars - clue.k + 1)
+        elif clue.kind is ClueType.AT_MOST:
+            needed = math.comb(n_vars, clue.k + 1)
+        else:
+            needed = (
+                math.comb(n_vars, n_vars - clue.k + 1) + math.comb(n_vars, clue.k + 1)
+            )
+        if needed > MAX_COMBINATORIAL_CLAUSES:
+            raise PuzzleValidationError(
+                f"{clue.id}: {clue.kind.value} with k={clue.k} on {n_vars} cells needs "
+                f"{needed} clauses, above the combinatorial-encoding limit "
+                f"{MAX_COMBINATORIAL_CLAUSES}"
+            )
         if clue.kind is ClueType.AT_LEAST:
             return _encode_at_least(region_vars, clue.k), next_aux
         if clue.kind is ClueType.AT_MOST:
@@ -181,7 +207,7 @@ def encode_clues(
         var = cell_to_variable(cell, size)
         if cell in seen_cells:
             raise PuzzleValidationError(f"Duplicate known verdict for {cell}")
-        if not isinstance(verdict, Verdict) or verdict is Verdict.UNKNOWN:
+        if type(verdict) is not Verdict or verdict is Verdict.UNKNOWN:
             raise PuzzleValidationError(f"Known verdict for {cell} must be determined")
         seen_cells.add(cell)
         clauses.append((var,) if verdict is Verdict.CRIMINAL else (-var,))
@@ -190,7 +216,7 @@ def encode_clues(
     next_aux = primary_count + 1
     seen_clue_ids: set[str] = set()
     for clue in clues:
-        if not isinstance(clue, Clue) or not isinstance(clue.id, str) or not clue.id.strip():
+        if not isinstance(clue, Clue) or type(clue.id) is not str or not clue.id.strip():
             raise PuzzleValidationError("Clues must be Clue instances with nonempty string IDs")
         if clue.id in seen_clue_ids:
             raise PuzzleValidationError(f"Duplicate clue ID: {clue.id}")

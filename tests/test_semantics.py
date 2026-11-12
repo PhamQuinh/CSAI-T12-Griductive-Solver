@@ -69,6 +69,28 @@ class SemanticsEvaluationTests(unittest.TestCase):
         self.assertTrue(evaluate_clue(Clue("p5", ClueType.PARITY, region=disjoint, odd=False), a, 4))
         self.assertFalse(evaluate_clue(Clue("p6", ClueType.PARITY, region=disjoint, odd=True), a, 4))
 
+    def test_counting_clues_with_empty_region(self):
+        a = make_assignment(4, ("A1", "B1", "C1"))
+        empty = Region(RegionType.COMMON_NEIGHBORS, cells=("A1", "D4"))
+        for kind in (ClueType.EXACTLY, ClueType.AT_LEAST, ClueType.AT_MOST):
+            with self.subTest(kind=kind):
+                self.assertTrue(evaluate_clue(Clue("e", kind, region=empty, k=0), a, 4))
+                for bad_k in (1, -1):
+                    with self.assertRaises(PuzzleValidationError):
+                        evaluate_clue(Clue("e", kind, region=empty, k=bad_k), a, 4)
+
+    def test_fact_status_must_be_real_verdict_enum(self):
+        a = make_assignment(3, ("A1",))
+        for bad_status in ("CRIMINAL", "INNOCENT", "UNKNOWN", Verdict.UNKNOWN, None, True, 1):
+            with self.subTest(status=bad_status):
+                bad = Clue("bad", ClueType.FACT, people=("A1",), status=bad_status)
+                with self.assertRaises(PuzzleValidationError):
+                    evaluate_clue(bad, a, 3)
+        self.assertTrue(evaluate_clue(
+            Clue("ok1", ClueType.FACT, people=("A1",), status=Verdict.CRIMINAL), a, 3))
+        self.assertFalse(evaluate_clue(
+            Clue("ok2", ClueType.FACT, people=("A1",), status=Verdict.INNOCENT), a, 3))
+
 
 class SemanticsValidationTests(unittest.TestCase):
     def setUp(self):

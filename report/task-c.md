@@ -154,9 +154,18 @@ Bảng dưới đây thống kê số biến chính (`primary_count`), số bi�
 ## 5. Kiểm thử và Xác minh Độc lập
 
 Toàn bộ phần triển khai Gói C được kiểm thử tự động trong `tests/test_semantics.py` và `tests/test_encoder.py`:
-- **Kiểm chứng vét cạn (Exhaustive Equivalence Verification)**: Đối chiếu kết quả của `evaluate_clue(clue, A, 3)` với sự tồn tại nghiệm của `encode_clues((clue,), 3)` trên toàn bộ $2^9 = 512$ phép gán biến chính cho mọi loại manh mối (`FACT`, `SAME`, `DIFFERENT`, `EXACTLY`, `AT_LEAST`, `AT_MOST`, `PARITY`), mọi loại vùng (`ROW`, `COLUMN`, `NEIGHBORS`, `EXPLICIT`, `COMMON_NEIGHBORS`) và các giá trị biên $k = 0, k = |R|, |R| = 0$.
+- **Kiểm chứng vét cạn (Exhaustive Equivalence Verification)**: Đối chiếu kết quả của `evaluate_clue(clue, A, 3)` với sự tồn tại nghiệm của `encode_clues((clue,), 3)` trên toàn bộ $2^9 = 512$ phép gán biến chính cho mọi loại manh mối (`FACT`, `SAME`, `DIFFERENT`, `EXACTLY`, `AT_LEAST`, `AT_MOST`, `PARITY`), mọi loại vùng (`ROW`, `COLUMN`, `NEIGHBORS`, `EXPLICIT`, `COMMON_NEIGHBORS`) và **mọi** $k \in [0, |R|]$ (với $|R|$ lấy từ `resolve_region`, không suy ra từ encoder).
+- **Vùng rỗng ($|R| = 0$)**: Có test riêng cho cả ba manh mối đếm (`EXACTLY`, `AT_LEAST`, `AT_MOST` với $k=0$, và $k=\pm 1$ bị từ chối) và cho `PARITY` (chẵn: không sinh clause; lẻ: clause rỗng), ở cả `evaluate_clue` lẫn `encode_clues` trên bàn $4 \times 4$ (`COMMON_NEIGHBORS` của `A1` và `D4`).
+- **Kiểm tra kiểu `Verdict`**: `FACT.status` và `known_verdicts` bắt buộc là enum `Verdict` xác định; chuỗi `"CRIMINAL"`, `"INNOCENT"`, `UNKNOWN`, `None`, `bool`, `int` bị từ chối bằng `PuzzleValidationError` ở cả Encoder lẫn evaluator (không chuẩn hóa ngầm).
 - **Kiểm chứng nhiều manh mối `PARITY` đồng thời**: Xác nhận các biến phụ được cấp phát tuần tự bắt đầu từ $N^2 + 1$ không va chạm ID và giao của các tập nghiệm khớp tuyệt đối với bộ đánh giá ngữ nghĩa trực tiếp.
-- **Kiểm chứng tích hợp vòng lặp suy luận**: Kết hợp `encode_public_state` thật với `LogicAgent`, `GameEngine` và `GameController` để giải thành công cả 3 màn $3 \times 3$ (`demo_3x3_chain`, `puzzle_3x3_counting`, `puzzle_3x3_extensions`) từ trạng thái mở ban đầu đến `SOLVED`.
+- **Đối chiếu acceptance reference**: So sánh tập mệnh đề của trạng thái đầu `demo_3x3_chain` với `initial_cnf_reference` không phụ thuộc thứ tự mệnh đề/literal.
+- **Bàn $4 \times 4$**: Nghiệm lưu sẵn được ánh xạ qua `cell_to_variable` (không giả định thứ tự `puzzle.cards`), biến phụ bắt đầu tại `primary_count + 1`; đổi giá trị bất kỳ một ô làm CNF vô nghiệm.
+
+> **Phạm vi của test tích hợp:** test `test_encoder_with_test_oracle_solves_all_3x3_puzzles` dùng `ExhaustiveSatOracle` (công cụ chỉ dành cho test, giới hạn 12 biến), **không** dùng DPLL của Gói B, nên chỉ chứng minh việc nối Encoder–Agent–Engine–Controller trên bàn $3 \times 3$. Việc ghép với DPLL thật (6/6 puzzle $3\times3$ và $4\times4$ đều `UNIQUE` và `SOLVED`) được chạy riêng trong lượt review chung của nhóm và không được tính là kết quả của riêng Gói C.
+
+### Giới hạn của mã hóa tổ hợp
+
+`AT_LEAST`/`AT_MOST`/`EXACTLY` dùng mã hóa tổ hợp trực tiếp nên số mệnh đề là hệ số nhị thức (ví dụ `EXACTLY` $k=12$ trên 25 ô cần khoảng 9,7 triệu mệnh đề). `encode_clues` từ chối một manh mối cần hơn `MAX_COMBINATORIAL_CLAUSES = 1\,000\,000` mệnh đề bằng `PuzzleValidationError` có nêu clue ID, thay vì cạn bộ nhớ. Mọi manh mối trong bộ dữ liệu của nhóm (bàn $3\times3$, $4\times4$ và hàng/cột/lân cận của $5\times5$) nằm xa dưới ngưỡng này; nếu cần vùng lớn hơn, phải đổi sang mã hóa dùng biến phụ (bộ đếm tuần tự).
 
 ## 6. Tệp triển khai
 

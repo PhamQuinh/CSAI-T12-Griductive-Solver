@@ -29,9 +29,9 @@ def evaluate_clue(clue: Clue, assignment: Mapping[str, bool], size: int) -> bool
     ordered_cells(size)
     if not isinstance(clue, Clue):
         raise PuzzleValidationError("Expected Clue instance")
-    if not isinstance(clue.id, str) or not clue.id.strip():
+    if type(clue.id) is not str or not clue.id.strip():
         raise PuzzleValidationError("Clue id must be a nonempty string")
-    if not isinstance(clue.kind, ClueType):
+    if type(clue.kind) is not ClueType:
         raise PuzzleValidationError(f"{clue.id}: Invalid clue kind: {clue.kind!r}")
     if not isinstance(clue.people, tuple):
         raise PuzzleValidationError(f"{clue.id}: Clue people must be a tuple")
@@ -39,9 +39,13 @@ def evaluate_clue(clue: Clue, assignment: Mapping[str, bool], size: int) -> bool
         raise TypeError(f"Expected assignment Mapping, got {type(assignment).__name__}")
 
     if clue.kind is ClueType.FACT:
-        if len(clue.people) != 1 or clue.status not in (Verdict.CRIMINAL, Verdict.INNOCENT):
+        if (
+            len(clue.people) != 1
+            or type(clue.status) is not Verdict
+            or clue.status not in (Verdict.CRIMINAL, Verdict.INNOCENT)
+        ):
             raise PuzzleValidationError(
-                f"{clue.id}: FACT clue must define exactly one person and a determined status"
+                f"{clue.id}: FACT clue must define exactly one person and a determined Verdict status"
             )
         if clue.region is not None or clue.k is not None or clue.odd is not None:
             raise PuzzleValidationError(f"{clue.id}: FACT clue must not define region, k, or odd")

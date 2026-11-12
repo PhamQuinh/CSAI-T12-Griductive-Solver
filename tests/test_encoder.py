@@ -18,6 +18,7 @@ from griductive.core.models import (
     RegionType,
     Verdict,
 )
+from griductive.core.regions import resolve_region
 from griductive.core.variables import cell_to_variable, ordered_cells
 from griductive.game.engine import GameEngine
 from griductive.game.loader import load_puzzle
@@ -94,8 +95,9 @@ class EncoderEquivalenceTests(unittest.TestCase):
         self.assertEqual(cnf.primary_count, 9)
         self.assertEqual(cnf.auxiliary_count, 0)
         self.assertEqual(cnf.variable_count, 9)
-        ref_clauses = tuple(tuple(c) for c in expected["initial_cnf_reference"])
-        self.assertEqual(cnf.clauses, ref_clauses)
+        ref_clauses = {frozenset(c) for c in expected["initial_cnf_reference"]}
+        self.assertEqual({frozenset(c) for c in cnf.clauses}, ref_clauses)
+        self.assertEqual(len(cnf.clauses), len(expected["initial_cnf_reference"]))
 
     def test_fact_same_different_equivalence(self):
         clues = (
@@ -119,14 +121,10 @@ class EncoderEquivalenceTests(unittest.TestCase):
             Region(RegionType.COMMON_NEIGHBORS, cells=("A1", "C3")),  # 1 cell (B2)
         )
         for idx, region in enumerate(regions):
+            region_size = len(resolve_region(region, self.size))
             for kind in (ClueType.EXACTLY, ClueType.AT_LEAST, ClueType.AT_MOST):
-                # Test boundary k=0, middle k=1, and upper boundary
-                max_k = len(
-                    encode_clues(
-                        (Clue("tmp", ClueType.AT_MOST, region=region, k=0),), 3
-                    ).clauses
-                )
-                for k in sorted({0, 1, max_k // 2, max_k}):
+                # Exhaustive over every legal k, sized from the independent resolver.
+                for k in range(region_size + 1):
                     clue = Clue(f"c_{idx}_{kind.value}_{k}", kind, region=region, k=k)
                     with self.subTest(clue=clue.id):
                         self.assert_clue_cnf_equivalent(clue)
@@ -193,7 +191,10 @@ class EncoderEquivalenceTests(unittest.TestCase):
 
 
 class EncoderIntegrationAndValidationTests(unittest.TestCase):
-    def test_real_encoder_with_agent_engine_and_controller_solves_all_3x3_puzzles(self):
+    def test_encoder_with_test_oracle_solves_all_3x3_puzzles(self):
+        # NOTE: this integration test uses the test-only ExhaustiveSatOracle,
+        # NOT the project's DPLL. It checks Encoder+Agent+Engine+Controller
+        # wiring only; DPLL integration is verified separately once Task B lands.
         for filename in (
             "demo_3x3_chain.json",
             "puzzle_3x3_counting.json",
@@ -202,7 +203,7 @@ class EncoderIntegrationAndValidationTests(unittest.TestCase):
             with self.subTest(puzzle=filename):
                 puzzle = load_puzzle(ROOT / "data/puzzles" / filename)
                 oracle = ExhaustiveSatOracle()
-                agent = LogicAgent( encoder=encode_public_state, sat_solver=oracle)
+                agent = LogicAgent(encoder=encode_public_state, sat_solver=oracle)
                 engine = GameEngine(puzzle, classify_public=agent.classify)
                 controller = GameController(engine, agent, puzzle_id=puzzle.id)
 
@@ -239,16 +240,19 @@ class EncoderIntegrationAndValidationTests(unittest.TestCase):
                 # (with unique auxiliary assignment for any PARITY XOR chains),
                 # and that flipping any single character's status violates the CNF.
                 base_assign = {
-                    idx: (card.hidden_status is Verdict.CRIMINAL)
-                    for idx, card in enumerate(puzzle.cards, 1)
+                    cell_to_variable(card.character.cell, puzzle.size):
+                        (card.hidden_status is Verdict.CRIMINAL)
+                    for card in puzzle.cards
                 }
+                self.assertEqual(set(base_assign), set(range(1, 17)))
+                first_aux = full_cnf.primary_count + 1
 
                 def can_satisfy_with_aux(primary_assign: dict[int, bool]) -> bool:
                     for aux_bits in itertools.product(
                         (False, True), repeat=full_cnf.auxiliary_count
                     ):
                         assign = dict(primary_assign)
-                        for offset, bit in enumerate(aux_bits, 17):
+                        for offset, bit in enumerate(aux_bits, first_aux):
                             assign[offset] = bit
                         if all(
                             any(
@@ -288,6 +292,43 @@ class EncoderIntegrationAndValidationTests(unittest.TestCase):
             )
         with self.assertRaises(TypeError):
             encode_public_state("not_a_public_state")
+
+    def test_fact_and_known_verdict_require_real_verdict_enum(self):
+        good = Clue("g", ClueType.FACT, people=("A1",), status=Verdict.CRIMINAL)
+        self.assertEqual(encode_clues((good,), 1).clauses, ((1,),))
+        good_inno = Clue("gi", ClueType.FACT, people=("A1",), status=Verdict.INNOCENT)
+        self.assertEqual(encode_clues((good_inno,), 1).clauses, ((-1,),))
+        for bad_status in ("CRIMINAL", "INNOCENT", "UNKNOWN", Verdict.UNKNOWN, None, True, 1):
+            with self.subTest(status=bad_status):
+                bad = Clue("bad", ClueType.FACT, people=("A1",), status=bad_status)
+                with self.assertRaises(PuzzleValidationError):
+                    encode_clues((bad,), 1)
+        for bad_verdict in ("CRIMINAL", "INNOCENT", None, True):
+            with self.subTest(known=bad_verdict):
+                with self.assertRaises(PuzzleValidationError):
+                    encode_clues((), 1, known_verdicts=(("A1", bad_verdict),))
+
+    def test_counting_with_empty_region_for_every_kind(self):
+        # COMMON_NEIGHBORS of two far-apart cells is empty on a 4x4 board.
+        empty = Region(RegionType.COMMON_NEIGHBORS, cells=("A1", "D4"))
+        self.assertEqual(resolve_region(empty, 4), ())
+        for kind in (ClueType.EXACTLY, ClueType.AT_LEAST, ClueType.AT_MOST):
+            with self.subTest(kind=kind):
+                clue = Clue(f"e_{kind.value}", kind, region=empty, k=0)
+                cnf = encode_clues((clue,), 4)
+                self.assertEqual(cnf.clauses, ())
+                self.assertEqual(cnf.auxiliary_count, 0)
+                for bad_k in (1, -1):
+                    with self.assertRaises(PuzzleValidationError):
+                        encode_clues((Clue("x", kind, region=empty, k=bad_k),), 4)
+
+    def test_combinatorial_encoding_has_explicit_size_limit(self):
+        big = Region(RegionType.EXPLICIT, cells=tuple(ordered_cells(5)))  # 25 cells
+        with self.assertRaises(PuzzleValidationError):
+            encode_clues((Clue("big", ClueType.EXACTLY, region=big, k=12),), 5)
+        # Small/boundary counts on the same region stay cheap and are allowed.
+        cnf = encode_clues((Clue("ok", ClueType.AT_MOST, region=big, k=0),), 5)
+        self.assertEqual(len(cnf.clauses), 25)
 
 
 if __name__ == "__main__":
