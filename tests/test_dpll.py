@@ -253,6 +253,41 @@ class TestDeadlineOnEveryPath(unittest.TestCase):
             solve(pigeonhole(4, 3), timeout_seconds=0.5)
         self.assertIsInstance(ctx.exception.stats, SolverStats)
 
+    def test_deadline_expires_during_model_completion(self):
+        clock = FakeClock()
+
+        def model_variables(*args):
+            for variable in range(*args):
+                yield variable
+            # Search and every prior deadline check completed within budget.
+            clock.now = 2.0
+
+        with patch("griductive.sat.dpll.perf_counter", clock), \
+                patch("griductive.sat.dpll.range", model_variables, create=True):
+            with self.assertRaises(SolverTimeoutError) as ctx:
+                solve(make_cnf([], 2, 1), timeout_seconds=1.0)
+        self.assertEqual(ctx.exception.stats.runtime_seconds, 2.0)
+        self.assertEqual((ctx.exception.stats.decisions,
+                          ctx.exception.stats.propagations,
+                          ctx.exception.stats.backtracks), (0, 0, 0))
+
+    def test_large_model_checks_deadline_before_finishing_all_variables(self):
+        clock = FakeClock()
+        visited = []
+
+        def model_variables(*args):
+            for variable in range(*args):
+                visited.append(variable)
+                yield variable
+                clock.now = 2.0
+
+        with patch("griductive.sat.dpll.perf_counter", clock), \
+                patch("griductive.sat.dpll.range", model_variables, create=True):
+            with self.assertRaises(SolverTimeoutError):
+                solve(make_cnf([], 8_192), timeout_seconds=1.0)
+        self.assertGreater(len(visited), 0)
+        self.assertLess(len(visited), 8_192)
+
     def test_result_is_returned_when_deadline_has_not_passed(self):
         with patch("griductive.sat.dpll.perf_counter", FakeClock(step=0.0)):
             res = solve(make_cnf([()], 1), timeout_seconds=1.0)

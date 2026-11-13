@@ -227,5 +227,9 @@ def solve(
     if not _search(clauses, assignment, run):
         return unsat()
     run.check_deadline()
-    model = {v: assignment.get(v, False) for v in range(1, cnf.variable_count + 1)}
+    model: dict[int, bool] = {}
+    for variable in range(1, cnf.variable_count + 1):
+        run.tick()
+        model[variable] = assignment.get(variable, False)
+    run.check_deadline()
     return SatResult(True, model, run.snapshot())
