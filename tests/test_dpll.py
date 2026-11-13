@@ -3,7 +3,9 @@ import itertools
 import math
 import random
 import unittest
+from unittest.mock import patch
 
+from support_clock import FakeClock
 from griductive.core.errors import SolverTimeoutError
 from griductive.logic.cnf import CNF
 from griductive.sat.dpll import SatResult, SolverStats, solve
@@ -208,6 +210,58 @@ class TestCountingConventions(unittest.TestCase):
     def test_runtime_is_measured_from_entering_solve(self):
         res = solve(make_cnf([(1,)], 1))
         self.assertGreater(res.stats.runtime_seconds, 0.0)
+
+
+class TestDeadlineOnEveryPath(unittest.TestCase):
+    """B-01: no SAT/UNSAT result may be returned after the deadline has passed.
+
+    A FakeClock advancing 1 s per perf_counter call with a 0.5 s timeout means the
+    deadline is already over at the first check, so every path must raise.
+    """
+
+    def expired(self):
+        return patch("griductive.sat.dpll.perf_counter", FakeClock(step=1.0))
+
+    def test_empty_clause_path_raises_instead_of_unsat(self):
+        with self.expired(), self.assertRaises(SolverTimeoutError):
+            solve(make_cnf([()], 1), timeout_seconds=0.5)
+
+    def test_contradictory_assumptions_raise_instead_of_unsat(self):
+        with self.expired(), self.assertRaises(SolverTimeoutError):
+            solve(make_cnf([(1, 2)], 2), (1, -1), timeout_seconds=0.5)
+
+    def test_conflict_while_applying_assumptions_raises(self):
+        with self.expired(), self.assertRaises(SolverTimeoutError):
+            solve(make_cnf([(1,)], 1), (-1,), timeout_seconds=0.5)
+
+    def test_trivially_satisfiable_formula_raises(self):
+        with self.expired(), self.assertRaises(SolverTimeoutError):
+            solve(make_cnf([], 3), timeout_seconds=0.5)
+
+    def test_long_pre_search_loops_check_deadline_periodically(self):
+        # 100k tautologies then an empty clause: the old code returned UNSAT after
+        # normalization without ever checking the deadline.
+        cnf = make_cnf([(1, -1)] * 100_000 + [()], 1)
+        clock = FakeClock(step=0.001)
+        with patch("griductive.sat.dpll.perf_counter", clock):
+            with self.assertRaises(SolverTimeoutError) as ctx:
+                solve(cnf, timeout_seconds=0.05)
+        self.assertGreater(ctx.exception.stats.runtime_seconds, 0.0)
+
+    def test_partial_stats_belong_to_this_call(self):
+        with self.expired(), self.assertRaises(SolverTimeoutError) as ctx:
+            solve(pigeonhole(4, 3), timeout_seconds=0.5)
+        self.assertIsInstance(ctx.exception.stats, SolverStats)
+
+    def test_result_is_returned_when_deadline_has_not_passed(self):
+        with patch("griductive.sat.dpll.perf_counter", FakeClock(step=0.0)):
+            res = solve(make_cnf([()], 1), timeout_seconds=1.0)
+        self.assertFalse(res.satisfiable)
+
+    def test_invalid_input_is_still_value_error_not_timeout(self):
+        with patch("griductive.sat.dpll.perf_counter", FakeClock(step=0.0)):
+            with self.assertRaises(ValueError):
+                solve(make_cnf([(3,)], 2), timeout_seconds=1.0)
 
 
 if __name__ == "__main__":
