@@ -1,27 +1,50 @@
 # Hướng dẫn chạy mã nguồn
 
-Chưa có game GUI/DPLL chạy được. LogicAgent đã triển khai và có test độc lập bằng các dependency được truyền vào; DPLL/Encoder/Engine thật chưa hoàn thành. Controller cũng đã có triển khai độc lập với phiên trace/Hint/Step/iter_solve/Restart. Test oracle và scripted Engine không được dùng làm fallback trong chương trình. Python 3.11 trở lên; chưa cần package ngoài thư viện chuẩn. Không có lệnh giả để hiển thị một kết quả giải sẵn.
+Cập nhật 14/11/2026: terminal tự giải đã nối loader → Encoder/DPLL → Agent → Engine → controller thật. Python 3.11+, thư viện chuẩn; không có fallback bằng test oracle. GUI của Thái và runner thí nghiệm của Phúc chưa có trong bản này.
 
 ## Chạy từ gốc repo
 
-```powershell
+~~~powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r Source/requirements.txt
 .\.venv\Scripts\python.exe Source/main.py --check
-```
+.\.venv\Scripts\python.exe Source/main.py --puzzle data/puzzles/demo_3x3_chain.json --trace outputs/demo-trace.json --sat-timeout 5
+~~~
 
-## Chạy khi đang ở Source
+## Chạy từ Source hoặc thư mục khác
 
-```powershell
-python main.py --check
-```
+~~~powershell
+# Đang ở Source:
+python main.py --puzzle ../data/puzzles/demo_3x3_chain.json --trace ../outputs/demo-trace.json
 
---check chỉ kiểm tra module import. Chạy `python main.py` hiện in hướng dẫn, chưa mở game. Thái cập nhật lệnh GUI, Load puzzle và kiểm tra Tkinter khi triển khai xong; Quỳnh quản lý main.py.
+# Đang ở thư mục bất kỳ: dùng đường dẫn tuyệt đối tới script và dữ liệu.
+python D:/CSAI/Project2_CSAI/Source/main.py --puzzle D:/CSAI/Project2_CSAI/data/puzzles/demo_3x3_chain.json
+~~~
 
-## Dữ liệu và bài nộp
+Đường dẫn tương đối tính từ thư mục gọi lệnh, không từ vị trí script. Không tự dò hoặc chọn puzzle mặc định. Đường dẫn trong ví dụ tuyệt đối cần đổi theo máy. Trước khi PR Task A được merge, chạy trong checkout nhánh codex/task-a-production-integration chứa entry point mới.
 
-Trong repo làm việc, puzzle nằm ở ../data/puzzles; đã có demo_3x3_chain.json, nhưng loader và GUI vẫn chưa triển khai. Loader/controller khi triển khai phải xử lý đường dẫn rõ ràng, không phụ thuộc ngẫu nhiên vào working directory.
+## Tham số và kết quả
 
-Khi đóng gói nộp, đặt dữ liệu cần thiết trong Source/data/puzzles hoặc một vị trí đã được hướng dẫn, cập nhật đường dẫn và thử từ môi trường mới. Không chỉ copy mã nguồn mà bỏ dữ liệu.
+- Không tham số hoặc --help: in trợ giúp, không giải hoặc mở GUI.
+- --check: chỉ import 16 module; không dùng cùng --puzzle/--trace/--sat-timeout.
+- --puzzle PATH: tự giải đúng một puzzle bằng controller.iter_solve.
+- --trace PATH: xuất trace v1 UTF-8; tạo thư mục cha. Không được trùng file puzzle sau chuẩn hóa đường dẫn hoặc qua hard link. File trace đích có sẵn được ghi lại bằng exporter hiện có.
+- --sat-timeout SECONDS: hữu hạn, dương; hạn cho mỗi SAT call, không phải toàn phiên. Bỏ qua nghĩa là không giới hạn. --trace/--sat-timeout đều yêu cầu --puzzle.
 
-Tài liệu dự án nằm trong README.md ở gốc và docs/. Hướng dẫn này sẽ được hoàn thiện theo các chức năng thực tế, không coi phần chưa triển khai là đã có.
+Mỗi accepted reveal in STEP, cell, verdict và clue vừa mở; cuối phiên in OUTCOME và số reveal. Không in model SAT hoặc clue chưa mở. CLI không chạy uniqueness và không xuất CSV/benchmark.
+
+| Exit code | Ý nghĩa |
+| --- | --- |
+| 0 | SOLVED, import check hoặc trợ giúp thành công |
+| 1 | STUCK, INCONSISTENT, TIMEOUT, lỗi load/chạy hoặc xuất trace |
+| 2 | Cú pháp/tham số không hợp lệ, gồm đường trace trùng puzzle |
+
+Nếu chuẩn hóa/so sánh đường dẫn lỗi do I/O, quyền truy cập hoặc vòng symlink, CLI báo ERROR checking paths, trả 1 và không load/ghi trace.
+
+TIMEOUT/ERROR sau khi khởi tạo controller vẫn xuất trace có được nếu yêu cầu, không replay SAT. Load thất bại trước khởi tạo không tạo trace. Lỗi xuất trace báo riêng trên stderr và trả 1 dù vòng giải đã SOLVED. Lỗi không có đủ measurements chỉ giữ phần đã biết.
+
+## Dữ liệu và đóng gói
+
+Repo phát triển chứa sáu file ở data/puzzles, cạnh Source. Khi đóng gói, copy dữ liệu cần chạy vào Source/data/puzzles theo hướng dẫn nộp và truyền đường dẫn tương ứng; thử lại ở thư mục mới. Không chỉ copy code mà bỏ dữ liệu.
+
+GUI sẽ được nối vào main cùng Thái trong bước sau. Không thay đổi GUI/dependencies hoặc tạo runner trong đợt Task A này. Xem README gốc, docs/task-a-handoff.md và report/task-a.md để đối chiếu phạm vi đã nghiệm thu.
