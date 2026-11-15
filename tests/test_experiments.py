@@ -22,6 +22,7 @@ from experiments.runner import (
     CSV_FIELDNAMES,
     UNIQUENESS_CSV_FIELDNAMES,
     measure_uniqueness,
+    UniquenessRow,
     main as runner_main,
     run_experiment_suite,
     run_puzzle_path,
@@ -144,8 +145,169 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.assertAlmostEqual(observed_timeouts[0], 1.0)
         self.assertAlmostEqual(observed_timeouts[1], 0.6)
         self.assertAlmostEqual(observed_timeouts[2], 0.2)
-        # 4th call sees remaining = -0.2 <= 0 and times out immediately before calling tracking_solver
-        self.assertEqual(result.row.sat_calls, 4)
+        # The fourth request expires before DPLL, so no fourth SAT query/call is recorded.
+        self.assertEqual(result.row.sat_calls, 3)
+        self.assertEqual(len(result.trace.final_queries), 3)
+
+    def test_run_budget_expired_after_encoding_does_not_invent_sat_call(self):
+        from griductive.logic.encoder import encode_public_state
+
+        puzzle = load_puzzle(DEMO_PATH)
+        clock = FakeClock()
+        actual_calls = []
+
+        def encoder(state):
+            cnf = encode_public_state(state)
+            clock.now = 2.0
+            return cnf
+
+        def solver(cnf, assumptions=(), *, timeout_seconds=None):
+            actual_calls.append(assumptions)
+            return solve(cnf, assumptions, timeout_seconds=timeout_seconds)
+
+        result = run_single_puzzle(
+            puzzle, encoder=encoder, sat_solver=solver, clock=clock,
+            run_timeout_seconds=1.0,
+        )
+        self.assertEqual(actual_calls, [])
+        self.assertEqual(result.row.outcome, "TIMEOUT")
+        self.assertEqual(result.row.sat_calls, 0)
+        self.assertEqual(result.row.decisions, 0)
+        self.assertEqual(result.row.deduction_steps, 0)
+        self.assertEqual(result.trace.final_queries, ())
+        self.assertIn("before", result.error.message)
+
+    def test_uniqueness_failures_are_recorded_and_replace_stale_output(self):
+        paths = sorted(PUZZLES_DIR.glob("*.json"))[:3]
+        real_measure = measure_uniqueness
+        for failed in ({0}, {1}, {0, 1, 2}):
+            with self.subTest(failed=failed), TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                uniqueness = out / "uniqueness.csv"
+                uniqueness.write_text("STALE FROM OLD RUN", encoding="utf-8")
+                calls = []
+
+                def measure(puzzle, **kwargs):
+                    index = len(calls)
+                    calls.append(puzzle.id)
+                    if index in failed:
+                        raise RuntimeError("injected offline failure")
+                    return real_measure(puzzle, **kwargs)
+
+                with patch("experiments.runner.measure_uniqueness", side_effect=measure):
+                    results, metadata = run_experiment_suite(
+                        paths, out_dir=out, uniqueness_csv_path=uniqueness,
+                    )
+                self.assertTrue(all(r.row.outcome == "SOLVED" for r in results))
+                self.assertEqual(len(metadata.errors), len(failed))
+                self.assertTrue(all("uniqueness" in e.message.lower() for e in metadata.errors))
+                with uniqueness.open(encoding="utf-8", newline="") as handle:
+                    rows = list(csv.DictReader(handle))
+                self.assertEqual(len(rows), 3)
+                for i, row in enumerate(rows):
+                    self.assertEqual(row["status"], "ERROR" if i in failed else "UNIQUE")
+                    if i in failed:
+                        self.assertEqual(row["sat_calls"], "")
+                        self.assertEqual(row["solver_runtime_seconds"], "")
+
+    def test_cli_fails_when_requested_uniqueness_fails(self):
+        with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()), \
+                redirect_stderr(io.StringIO()) as stderr:
+            out = Path(tmp)
+            with patch("experiments.runner.measure_uniqueness",
+                       side_effect=RuntimeError("offline failure")):
+                code = runner_main([
+                    "--puzzles", str(DEMO_PATH), "--out-dir", str(out),
+                    "--uniqueness-out", str(out / "uniqueness.csv"),
+                ])
+            self.assertEqual(code, 1)
+            self.assertIn("Offline uniqueness failed", stderr.getvalue())
+            metadata = json.loads((out / "run_metadata.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(metadata["errors"]), 1)
+
+    def test_budget_expiry_in_engine_keeps_agent_queries_without_reveal(self):
+        from griductive.logic.encoder import encode_public_state
+
+        puzzle = load_puzzle(DEMO_PATH)
+        clock = FakeClock()
+        builds, actual_calls = [], []
+
+        def encoder(state):
+            builds.append(state)
+            cnf = encode_public_state(state)
+            if len(builds) == 2:  # Engine verifying the first forced verdict.
+                clock.now = 2.0
+            return cnf
+
+        def solver(cnf, assumptions=(), *, timeout_seconds=None):
+            actual_calls.append(assumptions)
+            return solve(cnf, assumptions, timeout_seconds=timeout_seconds)
+
+        result = run_single_puzzle(
+            puzzle, encoder=encoder, sat_solver=solver, clock=clock,
+            run_timeout_seconds=1.0,
+        )
+        self.assertEqual(len(actual_calls), 17)
+        self.assertEqual(result.row.sat_calls, 17)
+        self.assertEqual(result.row.deduction_steps, 0)
+        self.assertEqual(len(result.trace.final_queries), 17)
+        self.assertTrue(all(q.caller.value == "AGENT" for q in result.trace.final_queries))
+        self.assertTrue(all(q.outcome.value in ("SAT", "UNSAT")
+                            for q in result.trace.final_queries))
+
+    def test_uniqueness_load_error_replaces_stale_output_with_blank_measurements(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            uniqueness = out / "uniqueness.csv"
+            uniqueness.write_text("STALE", encoding="utf-8")
+            _, metadata = run_experiment_suite(
+                [out / "missing.json"], out_dir=out, uniqueness_csv_path=uniqueness,
+            )
+            self.assertEqual(len(metadata.errors), 1)
+            with uniqueness.open(encoding="utf-8", newline="") as f:
+                row, = list(csv.DictReader(f))
+            self.assertEqual(row["status"], "ERROR")
+            self.assertEqual(row["size"], "")
+            self.assertEqual(row["sat_calls"], "")
+
+    def test_cli_reports_uniqueness_timeout_with_measured_stats(self):
+        timed_out = UniquenessRow("demo_3x3_chain", 3, "TIMEOUT", 9, 0, 17,
+                                 2, 3, 4, 1, 0.2)
+        with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()), \
+                redirect_stderr(io.StringIO()) as stderr:
+            out = Path(tmp)
+            with patch("experiments.runner.measure_uniqueness", return_value=timed_out):
+                code = runner_main(["--puzzles", str(DEMO_PATH), "--out-dir", str(out),
+                                    "--uniqueness-out", str(out / "uniqueness.csv")])
+            self.assertEqual(code, 1)
+            self.assertIn("Offline uniqueness", stderr.getvalue())
+            with (out / "uniqueness.csv").open(encoding="utf-8", newline="") as f:
+                row, = list(csv.DictReader(f))
+            self.assertEqual(row["status"], "TIMEOUT")
+            self.assertEqual(row["sat_calls"], "2")
+            self.assertEqual(row["decisions"], "3")
+
+    def test_clean_source_guard_and_recorded_revision(self):
+        for dirty in (True, None):
+            with self.subTest(dirty=dirty), TemporaryDirectory() as tmp:
+                out = Path(tmp) / "not-created"
+                with patch("experiments.runner._detect_git_commit", return_value="abc123"), \
+                        patch("experiments.runner._detect_git_dirty", return_value=dirty), \
+                        patch("experiments.runner.run_puzzle_path") as run:
+                    with self.assertRaisesRegex(ValueError, "clean Git"):
+                        run_experiment_suite([DEMO_PATH], out_dir=out, require_clean_source=True)
+                self.assertFalse(out.exists())
+                run.assert_not_called()
+        with TemporaryDirectory() as tmp:
+            with patch("experiments.runner._detect_git_commit", return_value="abc123"), \
+                    patch("experiments.runner._detect_git_dirty", return_value=False):
+                _, metadata = run_experiment_suite(
+                    [DEMO_PATH], out_dir=tmp, require_clean_source=True,
+                )
+            self.assertEqual(metadata.git_commit, "abc123")
+            self.assertIs(metadata.git_dirty, False)
+            self.assertIs(json.loads((Path(tmp) / "run_metadata.json").read_text(
+                encoding="utf-8"))["git_dirty"], False)
 
     def test_unexpected_error_leaves_unverified_totals_empty_not_zero(self):
         puzzle = load_puzzle(DEMO_PATH)

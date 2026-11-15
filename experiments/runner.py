@@ -181,6 +181,7 @@ class RunMetadata:
     run_timeout_seconds: float | None
     errors: tuple[ExperimentErrorRecord, ...] = ()
     schema_version: int = 1
+    git_dirty: bool | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -188,6 +189,7 @@ class RunMetadata:
             "run_id": self.run_id,
             "created_at": self.created_at,
             "git_commit": self.git_commit,
+            "git_dirty": self.git_dirty,
             "python_version": self.python_version,
             "platform": self.platform,
             "configuration": self.configuration,
@@ -213,31 +215,33 @@ class UniquenessRow:
     """Offline full-clue uniqueness measurement (separate from gameplay trace)."""
 
     puzzle_id: str
-    size: int
+    size: int | None
     status: str
-    primary_variables: int
-    auxiliary_variables: int
-    full_clue_clauses: int
-    sat_calls: int
-    decisions: int
-    propagations: int
-    backtracks: int
-    solver_runtime_seconds: float
+    primary_variables: int | None
+    auxiliary_variables: int | None
+    full_clue_clauses: int | None
+    sat_calls: int | None
+    decisions: int | None
+    propagations: int | None
+    backtracks: int | None
+    solver_runtime_seconds: float | None
 
     def to_csv_dict(self) -> dict[str, str | int]:
         return {
-            "puzzle_id": self.puzzle_id,
-            "size": self.size,
-            "status": self.status,
-            "primary_variables": self.primary_variables,
-            "auxiliary_variables": self.auxiliary_variables,
-            "full_clue_clauses": self.full_clue_clauses,
-            "sat_calls": self.sat_calls,
-            "decisions": self.decisions,
-            "propagations": self.propagations,
-            "backtracks": self.backtracks,
-            "solver_runtime_seconds": f"{self.solver_runtime_seconds:.6f}",
+            name: ("" if value is None else
+                   f"{value:.6f}" if name == "solver_runtime_seconds" else value)
+            for name, value in asdict(self).items()
         }
+
+
+def _failed_uniqueness_row(puzzle_id: str, size: int | None) -> UniquenessRow:
+    return UniquenessRow(
+        puzzle_id=puzzle_id, size=size, status=RunOutcome.ERROR.value,
+        primary_variables=None if size is None else size * size,
+        auxiliary_variables=None, full_clue_clauses=None, sat_calls=None,
+        decisions=None, propagations=None, backtracks=None,
+        solver_runtime_seconds=None,
+    )
 
 
 class _CnfTracker:
@@ -299,6 +303,7 @@ def run_single_puzzle(
     active_clock = _default_clock if clock is None else clock
     tracker = _CnfTracker(encoder)
     run_deadline: float | None = None
+    budget_expired_before_sat = False
 
     def timed_solver(
         cnf: CNF,
@@ -306,10 +311,15 @@ def run_single_puzzle(
         *,
         timeout_seconds: float | None = None,
     ) -> SatResult:
+        nonlocal budget_expired_before_sat
         effective = timeout_seconds
         if run_deadline is not None:
             remaining = run_deadline - active_clock()
             if remaining <= 0:
+                budget_expired_before_sat = True
+                # Transport the cancellation through Agent/controller's timeout
+                # path. This is NOT a DPLL invocation; remove its temporary
+                # TIMEOUT record below before exposing trace or measurements.
                 raise SolverTimeoutError(SolverStats(0, 0, 0, 0.0))
             effective = remaining if effective is None else min(effective, remaining)
         return sat_solver(cnf, assumptions, timeout_seconds=effective)
@@ -331,12 +341,18 @@ def run_single_puzzle(
         for _ in controller.iter_solve():
             pass
     except SolverTimeoutError as err:
+        if budget_expired_before_sat:
+            # Controller validated and retained the operation's query context.
+            # Only its last record represents the cancelled, unstarted call;
+            # preceding AGENT/ENGINE queries describe real solver invocations.
+            controller.trace.final_queries = controller.trace.final_queries[:-1]
         error_record = ExperimentErrorRecord(
             puzzle_id=puzzle.id,
             configuration=configuration,
             outcome=RunOutcome.TIMEOUT.value,
             error_type=type(err).__name__,
-            message=str(err),
+            message=("Whole-run budget expired before the next SAT call"
+                     if budget_expired_before_sat else str(err)),
         )
     except Exception as err:
         controller.trace.outcome = RunOutcome.ERROR
@@ -550,6 +566,21 @@ def _detect_git_commit() -> str | None:
     return None
 
 
+def _detect_git_dirty() -> bool | None:
+    """Record whether HEAD alone identifies this working tree; None without Git."""
+    try:
+        completed = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=normal"],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+            timeout=5, check=False,
+        )
+        if completed.returncode == 0:
+            return bool(completed.stdout.strip())
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 def run_experiment_suite(
     puzzle_paths: Sequence[Path | str],
     *,
@@ -560,6 +591,7 @@ def run_experiment_suite(
     run_timeout_seconds: float | None = None,
     trace_dir: Path | str | None = None,
     uniqueness_csv_path: Path | str | None = None,
+    require_clean_source: bool = False,
     encoder: StateEncoder = encode_public_state,
     sat_solver: SatSolver = solve,
     clock: Callable[[], float] | None = None,
@@ -570,6 +602,11 @@ def run_experiment_suite(
     _validate_configuration(configuration)
     _validate_optional_timeout(sat_timeout_seconds, "sat_timeout_seconds")
     _validate_optional_timeout(run_timeout_seconds, "run_timeout_seconds")
+
+    source_commit = _detect_git_commit()
+    source_dirty = _detect_git_dirty()
+    if require_clean_source and (source_commit is None or source_dirty is not False):
+        raise ValueError("Measurements require a clean Git working tree with a committed runner")
 
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
@@ -599,21 +636,35 @@ def run_experiment_suite(
             errors.append(result.error)
         if trace_out is not None and result.trace is not None:
             write_trace(result.trace, trace_out / f"{result.row.puzzle_id}.json")
-        if uniqueness_csv_path is not None and result.puzzle is not None:
+        if uniqueness_csv_path is not None and result.puzzle is None:
+            uniqueness_rows.append(_failed_uniqueness_row(result.row.puzzle_id, None))
+        elif uniqueness_csv_path is not None:
             try:
-                uniqueness_rows.append(
-                    measure_uniqueness(
-                        result.puzzle, sat_timeout_seconds=sat_timeout_seconds
-                    )
+                offline = measure_uniqueness(
+                    result.puzzle, sat_timeout_seconds=sat_timeout_seconds
                 )
-            except Exception:
-                pass
+            except Exception as err:
+                uniqueness_rows.append(
+                    _failed_uniqueness_row(result.row.puzzle_id, result.row.size)
+                )
+                errors.append(ExperimentErrorRecord(
+                    result.row.puzzle_id, configuration, RunOutcome.ERROR.value,
+                    type(err).__name__, f"Offline uniqueness failed: {err}",
+                ))
+            else:
+                uniqueness_rows.append(offline)
+                if offline.status == RunOutcome.TIMEOUT.value:
+                    errors.append(ExperimentErrorRecord(
+                        result.row.puzzle_id, configuration, RunOutcome.TIMEOUT.value,
+                        "UniquenessTimeoutError", "Offline uniqueness exceeded its SAT time limit",
+                    ))
 
     rows = [res.row for res in results]
     metadata = RunMetadata(
         run_id=effective_run_id,
         created_at=now_iso,
-        git_commit=_detect_git_commit(),
+        git_commit=source_commit,
+        git_dirty=source_dirty,
         python_version=platform.python_version(),
         platform=platform.platform(),
         configuration=configuration,
@@ -625,7 +676,7 @@ def run_experiment_suite(
 
     write_results_csv(rows, out_path / "results.csv")
     write_run_metadata(metadata, out_path / "run_metadata.json")
-    if uniqueness_csv_path is not None and uniqueness_rows:
+    if uniqueness_csv_path is not None:
         write_uniqueness_csv(uniqueness_rows, uniqueness_csv_path)
 
     return results, metadata
@@ -701,6 +752,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="Optional CSV path to export separate offline full-clue uniqueness metrics",
     )
+    parser.add_argument(
+        "--require-clean-source", action="store_true",
+        help="Refuse measurement without a clean, committed Git working tree",
+    )
     args = parser.parse_args(argv)
 
     if args.puzzles:
@@ -713,7 +768,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     try:
-        results, _ = run_experiment_suite(
+        results, metadata = run_experiment_suite(
             puzzle_paths,
             out_dir=args.out_dir,
             configuration=args.configuration,
@@ -722,6 +777,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             run_timeout_seconds=args.run_timeout,
             trace_dir=args.trace_dir,
             uniqueness_csv_path=args.uniqueness_out,
+            require_clean_source=args.require_clean_source,
         )
     except Exception as err:
         print(f"ERROR running experiments: {type(err).__name__}: {err}", file=sys.stderr)
@@ -735,8 +791,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"clauses={row.initial_clauses}->{row.peak_clauses} "
             f"time={row.runtime_seconds if row.runtime_seconds is not None else 'N/A'}"
         )
+    for error in metadata.errors:
+        print(f"{error.outcome}: {error.puzzle_id}: {error.message}", file=sys.stderr)
 
-    return 0 if all(r.row.outcome == RunOutcome.SOLVED.value for r in results) else 1
+    return 0 if (all(r.row.outcome == RunOutcome.SOLVED.value for r in results)
+                 and not metadata.errors) else 1
 
 
 if __name__ == "__main__":

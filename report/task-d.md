@@ -72,7 +72,7 @@ Nhóm xây dựng 6 màn chơi chuẩn hóa (3 màn $3 \times 3$ và 3 màn $4 \
 | --- | --- | --- | --- | --- |
 | `demo_3x3_chain` | $3 \times 3$ | `A1` | 8 | Chuỗi suy diễn liên hoàn: `EXACTLY`, `SAME`, `DIFFERENT`, `FACT`, vùng `EXPLICIT` |
 | `puzzle_3x3_counting` | $3 \times 3$ | `A1` | 8 | Manh mối đếm tổ hợp: `EXACTLY`, `AT_LEAST`, `AT_MOST` trên `ROW`, `COLUMN`, `NEIGHBORS`, `EXPLICIT` |
-| `puzzle_3x3_extensions` | $3 \times 3$ | `A1` | 8 | Mở rộng `PARITY` (chuỗi XOR) kết hợp `COMMON_NEIGHBORS` (gồm cả giao tập rỗng `A1`–`C3`), `ROW`, `COLUMN` |
+| `puzzle_3x3_extensions` | $3 \times 3$ | `A1` | 8 | Mở rộng `PARITY` (chuỗi XOR) kết hợp `COMMON_NEIGHBORS` (giao của `A1`–`C3` trên 3×3 là ô `B2`), `ROW`, `COLUMN` |
 | `puzzle_4x4_basic` | $4 \times 4$ | `A1` | 15 | Bàn 16 ô với chuỗi `DIFFERENT`, `SAME`, `EXACTLY`, `FACT` trên `ROW`, `COLUMN` |
 | `puzzle_4x4_mixed` | $4 \times 4$ | `A1` | 15 | Phối hợp mật độ cao các ràng buộc đếm `EXACTLY`, `AT_LEAST`, `AT_MOST`, `FACT` trên `NEIGHBORS`, `ROW`, `COLUMN`, `EXPLICIT` |
 | `puzzle_4x4_extensions` | $4 \times 4$ | `A1` | 15 | Tích hợp đầy đủ 6 loại manh mối cơ bản cùng `PARITY` (`odd=True` và `odd=False`) và `COMMON_NEIGHBORS` |
@@ -97,7 +97,7 @@ Bộ chạy thực nghiệm được thiết kế tuân thủ hợp đồng phi�
 
 ### 5.2. Kết quả thực nghiệm Gameplay trên 6 Puzzle chuẩn
 
-Bảng dưới đây trích xuất trực tiếp từ `experiments/results/results.csv` (chạy trên Python 3.11.9, cấu hình `default`, `--sat-timeout 5`):
+Bảng dưới đây là snapshot của lần đo cũ trong `experiments/results/results.csv`; số đếm đã tái lập nhưng metadata source cần đo lại sau khi commit bản sửa runner. Chưa dùng snapshot này làm bộ chính thức cuối. Bảng được trích (chạy trên Python 3.11.9, cấu hình `default`, `--sat-timeout 5`):
 
 | Puzzle ID | Size | Outcome | Primary Vars | Peak Aux Vars | Initial Clauses | Peak Clauses | SAT Calls | Decisions | Propagations | Backtracks | Deduction Steps | Runtime (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -140,7 +140,7 @@ Bảng dưới đây trích xuất từ `experiments/results/uniqueness.csv` (m�
    - **Hết thời gian (`TIMEOUT`) và lỗi vận hành (`ERROR`)**: Khi vượt ngưỡng `sat_timeout_seconds` hoặc `run_timeout_seconds`, `SolverTimeoutError` dừng lượt giải mà không làm hỏng trạng thái Engine hay mất lịch sử truy vấn trước đó.
 4. **Hạn chế hiện tại và hướng cải tiến**:
    - *Chi phí thẩm định lại toàn bảng ở Engine*: Việc `GameEngine.submit` gọi lại `classify` trên toàn bộ $U$ ô chưa mở giúp tái sử dụng trọn vẹn giao diện `PublicClassifier`, nhưng làm nhân đôi số lời gọi SAT mỗi bước. Nếu cần tối ưu cho bàn cờ lớn, Engine chỉ cần chạy tối đa 2 truy vấn SAT (`KB` và `KB \land \neg\text{lit}(\text{cell}, \text{verdict})`) cho đúng ô đang được nộp.
-   - *Mã hóa tổ hợp cho manh mối đếm*: Số mệnh đề $\binom{|R|}{k+1}$ tăng nhanh nếu vùng $R$ lớn (trên 20 ô). Trên các lưới $3 \times 3$ và $4 \times 4$, vùng lớn nhất (`NEIGHBORS` tâm bàn cờ) chỉ có tối đa 8 ô ($\binom{8}{4} = 70$ mệnh đề) nên thời gian giải đều dưới $0.07\text{s}$.
+   - *Mã hóa tổ hợp cho manh mối đếm*: Số mệnh đề $\binom{|R|}{k+1}$ tăng nhanh nếu vùng $R$ lớn (trên 20 ô). Trên các lưới $3 \times 3$ và $4 \times 4$, riêng vùng `NEIGHBORS` tâm bàn cờ có tối đa 8 ô ($\binom{8}{4} = 70$ mệnh đề) trong khi `EXPLICIT` có thể lớn hơn (fixture counting có vùng 9 ô). Encoder hiện từ chối một clue cần hơn một triệu clause. Ở snapshot đo trên sáu puzzle, thời gian được ghi nhận đều dưới $0.07\text{s}$.
 
 ---
 
@@ -152,13 +152,22 @@ Bảng dưới đây trích xuất từ `experiments/results/uniqueness.csv` (m�
 - [GameEngine và giao thức mở thẻ](../Source/griductive/game/engine.py)
 - [Tập 6 puzzle chuẩn và tài liệu dữ liệu](../data/puzzles/README.md)
 - [Experiment Runner và xuất CSV/Metadata](../experiments/runner.py)
-- [Kết quả thực nghiệm chính thức (`results.csv`, `run_metadata.json`, `uniqueness.csv`)](../experiments/results/results.csv)
+- [Snapshot kết quả trước khi đo lại provenance (`results.csv`, `run_metadata.json`, `uniqueness.csv`)](../experiments/results/results.csv)
 - [Kiểm thử vùng, loader, Engine, dataset và runner](../tests/test_experiments.py)
 
 Chạy kiểm thử và tái tạo bộ kết quả thực nghiệm từ thư mục gốc repository:
 
 ```powershell
 $env:PYTHONPATH = "Source"
-python -m unittest tests.test_regions tests.test_loader tests.test_engine tests.test_dataset_verification tests.test_experiments -v
-python experiments/runner.py --out-dir experiments/results --configuration default --run-id official-v1 --sat-timeout 5 --uniqueness-out experiments/results/uniqueness.csv
+python -m unittest discover -s tests -p "test_*.py" -q
+python experiments/runner.py --out-dir experiments/results --configuration default --run-id official-v1 --sat-timeout 5 --require-clean-source --uniqueness-out experiments/results/uniqueness.csv
 ```
+
+
+### Bổ sung sau review runner
+
+Run-level timeout trước khi DPLL được gọi không phải một SAT call; trace không xuất query TIMEOUT giả cho trường hợp đó. Khi DPLL đã bắt đầu thì giữ partial stats thật. Test kiểm tra cả budget hết ngay sau encode (0 SAT calls), trong Agent (3 calls thật thay vì 4 request) và khi Engine bắt đầu verify (giữ 17 AGENT queries, không reveal).
+
+Pha uniqueness không còn bỏ qua Exception: ghi ERROR/TIMEOUT rõ trong CSV offline/metadata, để trống measurements chưa biết, không giữ CSV cũ và báo CLI thất bại khi pha offline yêu cầu lỗi. Các kết quả gameplay được giữ riêng.
+
+Metadata bổ sung git_dirty và CLI có --require-clean-source để chỉ đo chính thức từ revision đã commit, sạch. Việc đo lại và cập nhật các bảng snapshot phía trên sẽ thực hiện sau khi commit code; không gán kết quả của source sửa chưa commit cho SHA cũ.

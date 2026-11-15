@@ -1,6 +1,6 @@
 # Thí nghiệm — Task D
 
-Phúc viết runner (`experiments/runner.py`); Quỳnh cung cấp controller/trace, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Bộ kết quả đã kiểm chứng trên 6 puzzle chuẩn nằm tại `experiments/results/`. Quy ước dưới đây là hợp đồng phiên bản 1.
+Phúc viết runner (`experiments/runner.py`); Quỳnh cung cấp controller/trace, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Các CSV của lần đo trước nằm tại `experiments/results/`; số đếm đã tái lập trên sáu puzzle. Metadata lần đó trỏ tới commit chưa có runner, nên bộ này cần đo lại từ commit code đã sửa trước khi chốt là kết quả chính thức. Quy ước dưới đây là hợp đồng phiên bản 1.
 
 ## Cách đếm DPLL đã chốt
 
@@ -38,7 +38,7 @@ Các count là số nguyên không âm. TIMEOUT/ERROR giữ số đo từng ph�
 
 ## Metadata phiên bản 1
 
-Mỗi đợt chạy có run_metadata.json và results.csv cùng thư mục. Metadata có schema_version=1, run_id, created_at (ISO 8601 có múi giờ), git_commit, python_version, platform, configuration, puzzle_ids, sat_timeout_seconds, run_timeout_seconds và errors. Giới hạn không áp dụng ghi null; errors ghi puzzle/configuration/message khi có. created_at lấy lúc chạy thật; không điền số liệu giả trong repo.
+Mỗi đợt chạy có run_metadata.json và results.csv cùng thư mục. Metadata có schema_version=1, run_id, created_at (ISO 8601 có múi giờ), git_commit, python_version, platform, configuration, puzzle_ids, sat_timeout_seconds, run_timeout_seconds và errors; bổ sung git_dirty (true/false, hoặc null khi không xác định được Git). Giới hạn không áp dụng ghi null; errors ghi puzzle/configuration/message khi có. created_at lấy lúc chạy thật; không điền số liệu giả trong repo.
 
 Nếu có giới hạn toàn lượt, runner phải dùng thời gian còn lại để giới hạn từng SAT call và dừng với TIMEOUT; không chỉ kiểm tra sau khi solve đã treo quá hạn. Dùng cùng dataset, môi trường, quy tắc đếm và giới hạn cho mọi so sánh. Heuristic nâng cao chỉ làm sau khi core hoàn thành.
 
@@ -53,11 +53,11 @@ $env:PYTHONPATH = "Source"
 python experiments/runner.py --sat-timeout 5
 ```
 
-Tái tạo bộ kết quả chính thức trong `experiments/results/`:
+Sau khi commit phần code và test, chạy từ working tree sạch chứa runner để tái tạo bộ chính thức trong `experiments/results/`, rồi commit các artifacts trong commit riêng:
 
 ```powershell
 $env:PYTHONPATH = "Source"
-python experiments/runner.py --out-dir experiments/results --configuration default --run-id official-v1 --sat-timeout 5 --uniqueness-out experiments/results/uniqueness.csv
+python experiments/runner.py --out-dir experiments/results --configuration default --run-id official-v1 --sat-timeout 5 --require-clean-source --uniqueness-out experiments/results/uniqueness.csv
 ```
 
 Chạy kiểm thử tự động cho runner:
@@ -66,3 +66,14 @@ Chạy kiểm thử tự động cho runner:
 $env:PYTHONPATH = "Source"
 python -m unittest discover -s tests -p "test_experiments.py" -v
 ```
+
+
+## Quy ước khi hết budget trước SAT và lỗi uniqueness
+
+Nếu budget toàn lượt hết sau encode nhưng trước khi gọi DPLL, phiên kết thúc TIMEOUT ở cấp run. Không ghi thêm SAT call, query TIMEOUT hoặc stats thay thế cho lời gọi chưa chạy; final_queries chỉ giữ các query thực sự đã chạy. Timeout bên trong DPLL vẫn có một query TIMEOUT với partial stats của call đó. Trường sat_calls luôn khớp số solve thật.
+
+Khi yêu cầu --uniqueness-out, CSV offline luôn được ghi lại cho lần chạy mới, có một dòng cho mỗi input. Lỗi load hoặc lỗi kiểm định ghi status ERROR và để trống các phép đo chưa biết; lỗi/timeout được ghi vào metadata.errors với message chỉ rõ offline uniqueness. Gameplay vẫn có kết quả riêng. CLI trả 1 và báo stderr nếu pha offline yêu cầu bị ERROR/TIMEOUT; không giữ file cũ hoặc bỏ qua puzzle lỗi. MULTIPLE/NO_SOLUTION là kết quả logic được đo, không phải lỗi vận hành.
+
+--require-clean-source từ chối đo trước khi tạo output nếu không có Git commit hoặc working tree chưa sạch. Mặc định runner vẫn cho chạy thử trong working tree bẩn nhưng metadata.git_dirty ghi rõ trạng thái; không coi git_commit là toàn bộ phiên bản source khi git_dirty=true. Source revision được chụp trước khi ghi output của đợt chạy. Các thông tin provenance bổ sung này không đổi header results.csv hoặc schema_version=1.
+
+Bộ official-v1 cũ được giữ nguyên để đối chiếu, chưa được tự động ghi đè trong lượt sửa. Sau khi code sửa được commit, cần dùng lệnh chính thức ở trên để tạo lại CSV/metadata và đồng bộ bảng report/task-d.md.
