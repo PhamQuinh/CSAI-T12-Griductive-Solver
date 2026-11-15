@@ -54,8 +54,12 @@ class GuiAppTests(unittest.TestCase):
         self.root = tk.Tk()
         self.root.withdraw()
         self.app = GriductiveApp(self.root)
-        self.addCleanup(self.root.destroy)
+        self.addCleanup(gc.collect)
+        self.addCleanup(self.app.close)
         self.assertTrue(self.app.load("demo_3x3_chain.json"))
+        # Finish initial ttk theme/geometry events while this root is alive.
+        # Otherwise a later test's update() can deliver them to a destroyed Tk.
+        self.root.update_idletasks()
 
     def test_initial_view_contains_only_public_cards_and_clues(self):
         app = self.app
@@ -242,6 +246,7 @@ class BoardViewTests(unittest.TestCase):
         self.board = BoardView(self.root, on_select=self.selected.append)
         self.board.pack(fill="both", expand=True)
         self.initial = create_session(DATA_DIR / "demo_3x3_chain.json").engine.public_state()
+        self.root.update_idletasks()
 
     def test_public_render_selection_and_rebuild_use_the_same_widget_maps(self):
         buttons, frames = self.board.card_buttons, self.board.card_frames
@@ -323,6 +328,7 @@ class GameplayTests(unittest.TestCase):
         errors = self.errors = []
         self.root.report_callback_exception = lambda *args: errors.append(args)
         self.assertTrue(self.app.load("demo_3x3_chain.json"))
+        self.root.update_idletasks()
 
     def pump(self, predicate=None, seconds=8):
         if predicate is None:
@@ -703,6 +709,7 @@ class AcceptanceTests(unittest.TestCase):
         errors = self.errors = []
         self.root.report_callback_exception = lambda *args: errors.append(args)
         self.assertTrue(self.app.load("demo_3x3_chain.json"))
+        self.root.update_idletasks()
 
     def pump(self, predicate=None):
         predicate = predicate or (lambda: not self.app.busy)

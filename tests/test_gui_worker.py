@@ -24,6 +24,7 @@ class GuiWorkerTests(unittest.TestCase):
         self.addCleanup(gc.collect)
         self.addCleanup(self.app.close)
         self.assertTrue(self.app.load("demo_3x3_chain.json"))
+        self.root.update_idletasks()
         errors = self.tk_errors = []
         self.root.report_callback_exception = lambda *args: errors.append(args)
 
@@ -270,6 +271,7 @@ class BoardThreadTests(unittest.TestCase):
         self.board = BoardView(self.root, on_select=self.selected.append)
         self.board.pack(fill="both", expand=True)
         self.initial = create_session(DATA_DIR / "demo_3x3_chain.json").engine.public_state()
+        self.root.update_idletasks()
 
     def test_board_updates_from_a_worker_are_rejected_before_touching_tk(self):
         self.board.render(self.initial)

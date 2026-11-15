@@ -1,6 +1,6 @@
 # Kiến trúc và hợp đồng giao tiếp
 
-Đây là hợp đồng phiên bản đầu đã được chốt cho nhóm triển khai. LogicAgent và controller đã có triển khai độc lập; Encoder, DPLL, Engine và GUI thật vẫn chưa tích hợp. Không coi test oracle là solver production.
+Cập nhật 14/11/2026: hợp đồng lõi đã được nối bằng Encoder/DPLL/Engine thật và nghiệm thu terminal trên sáu puzzle. GUI PR #9 được ghép ở nhánh codex/integrate-gui-cli; kết quả và giới hạn nghiệm thu ở gui-integration-review.md. Runner còn chờ. Test doubles vẫn chỉ phục vụ kiểm thử độc lập; xem tests/README.md và Source/README.md.
 
 ## Ranh giới dữ liệu
 
@@ -34,7 +34,7 @@ Quỳnh: Agent/controller/main và các hợp đồng chung core/models, core/er
 | hint / step / iter_solve | Quỳnh | Hint không reveal; step tối đa một accepted reveal; iterator dùng chung GUI/runner |
 | start_session / restart / export_trace | Quỳnh | Reset phiên rõ ràng, không trộn trace và không replay SAT khi xuất |
 
-Mapping và SubmissionResult đã có kiểm tra runtime ở A0. Các hợp đồng thuật toán vẫn là khung phối hợp, chưa có validation runtime cho mọi dataclass. Validator phải từ chối UNKNOWN ở hidden_status, known_verdicts và FACT; UNKNOWN chỉ dùng cho phân loại. Không dùng bool False làm trạng thái chưa biết.
+Mapping và SubmissionResult đã có kiểm tra runtime ở A0. Encoder, solver và loader đã có validation riêng; không giả định mọi dataclass tự validate khi khởi tạo. Validator phải từ chối UNKNOWN ở hidden_status, known_verdicts và FACT; UNKNOWN chỉ dùng cho phân loại. Không dùng bool False làm trạng thái chưa biết.
 
 ## Biểu diễn manh mối và vùng
 
@@ -64,7 +64,7 @@ FACT/SAME/DIFFERENT không tự gắn ý nghĩa với chủ thẻ. Clue luôn đ
 - Helper hỗ trợ size nguyên 1..26 theo quy ước một chữ cột A..Z; thí nghiệm đề vẫn là 3×3/4×4, 5×5 tùy chọn. Không nhận bool/float thay int. Cell phải viết hoa và không có số 0 đầu, khoảng trắng hay chuẩn hóa ngầm; sai thì PuzzleValidationError.
 - True là tội phạm; False là vô tội. Literal dương/âm tương ứng biến/phủ định; không dùng literal 0.
 - CNF không clause là True; có clause rỗng là UNSAT. Auxiliary IDs bắt đầu sau N*N, được quản lý chung trong mỗi KB để không va chạm.
-- Cardinality cơ bản dùng mã hóa tổ hợp; PARITY dự kiến XOR chain với auxiliary. Encoder phải tự validate cả khi được gọi ngoài loader.
+- Cardinality cơ bản dùng mã hóa tổ hợp; PARITY đã dùng XOR chain với auxiliary; counting có giới hạn một triệu clause mỗi clue để từ chối vùng quá lớn rõ ràng. Encoder phải tự validate cả khi được gọi ngoài loader.
 - Tính tương đương với auxiliary là tồn tại phép gán auxiliary cho mỗi assignment primary, không yêu cầu mọi assignment auxiliary đều thỏa.
 
 ## Phân loại và trạng thái
@@ -84,7 +84,7 @@ Engine.submit chỉ nhận verdict xác định và cell chưa giải hợp lệ
 
 Controller.step trả quyết định FORCED đã được nộp thành công, hoặc terminal status. Lần gọi sau có thể trả SOLVED. Controller lấy clue mới từ SubmissionResult.revealed_clue và có thể đối chiếu snapshot sau; không đọc Engine._puzzle. Auto Solve lặp step. Restart/Load phải tạo lại hoặc reset controller/trace để không giữ lịch sử từ màn cũ.
 
-Khi triển khai cần chuyển đủ queries/stats từ Agent sang controller cho trace, kể cả truy vấn consistency. Không tái chạy SAT chỉ để bịa lại nhật ký sau bước chơi.
+Agent/controller hiện chuyển đủ queries/stats cho trace, kể cả truy vấn consistency. Không tái chạy SAT chỉ để bịa lại nhật ký sau bước chơi.
 
 ## Kiểm định offline
 
@@ -116,7 +116,7 @@ Các kiểu và write_trace nằm trong agent/trace.py, Quỳnh phụ trách. Vi
 - Mỗi accepted step có step (bắt đầu 1), active_clue_ids trước reveal, queries, cell, verdict, revealed_clue_id và nội dung revealed_clue mới. Nội dung clue mới cho phép dựng lại KB tiếp theo mà không đọc secret file.
 - Queries Agent và Engine của một accepted step đều được ghi đúng một lần. final_queries giữ query kết thúc STUCK/INCONSISTENT hoặc query dở dang dẫn đến timeout/error không tạo reveal. Không bỏ mất call cuối.
 - outcome toàn phiên thuộc SOLVED/STUCK/INCONSISTENT/TIMEOUT/ERROR; null khi chưa kết thúc. TIMEOUT/ERROR là trạng thái vận hành, không phải kết luận logic.
-- Controller khi triển khai cần lưu snapshot ban đầu, gom steps và final_queries để tạo DeductionTrace. Không giữ lịch sử màn cũ sau Load/Restart.
+- Controller lưu snapshot ban đầu, gom steps và final_queries để tạo DeductionTrace. Không giữ lịch sử màn cũ sau Load/Restart.
 - JSON UTF-8, enum xuất tên chuỗi, tuple xuất mảng, không ghi NaN/Infinity. Clue có thể chứa trường không sử dụng với giá trị null; parser puzzle và GUI cần giữ cùng ngữ nghĩa.
 
 Ví dụ pipeline ban đầu của demo_3x3_chain: public biết A1 vô tội và clue_A1; reference CNF (-1) ∧ (1 ∨ 2) ∧ (-1 ∨ -2). KB SAT; giả sử -2 UNSAT; B1 CRIMINAL, các ô khác UNKNOWN. Chọn B1 để mở clue_B1. Nộp B1 INNOCENT trả CONTRADICTED; nộp C1 CRIMINAL trả NOT_PROVABLE dù trùng hidden answer. Các ca từ chối không được đổi public state.
@@ -134,7 +134,7 @@ agent = LogicAgent()
 engine = GameEngine(puzzle, classify_public=agent.classify)
 ```
 
-Đây là ví dụ wiring, chưa phải demo game chạy được. Agent.classify đã có triển khai; các dependency Encoder/DPLL và thuật toán Engine vẫn chưa xong. PublicClassifier là Protocol mô tả hàm nhận PublicState và keyword caller; không nhận Puzzle/Engine. Engine sau khi kiểm tra thao tác phải gọi:
+Đây là wiring production đã được kiểm tra trên sáu puzzle. Agent.classify sử dụng Encoder/DPLL thật, Engine tự verify trước reveal. PublicClassifier là Protocol mô tả hàm nhận PublicState và keyword caller; không nhận Puzzle/Engine. Engine sau khi kiểm tra thao tác phải gọi:
 
 ```python
 classification = self._classify_public(
@@ -176,11 +176,11 @@ raise SolverTimeoutError(
 - Không gộp queries từ Hint, phiên trước hoặc lời gọi classify trước. Không dựa vào biến toàn cục last_queries.
 - Với lỗi bất ngờ chỉ báo số liệu đã biết, không tạo stats 0 giả hoặc giả kết luận UNSAT.
 
-Test mapping/biên trả kết quả/timeout nằm trong tests/test_variables.py và tests/test_shared_contracts.py. Agent/controller/Engine vẫn cần kiểm thử hành vi riêng khi triển khai.
+Test mapping/biên trả kết quả/timeout nằm trong tests/test_variables.py và tests/test_shared_contracts.py. Agent/controller/Engine có kiểm thử hành vi riêng và test_production_integration.py nối các module thật.
 
 ## LogicAgent — A1 đến A3
 
-LogicAgent nhận keyword encoder, sat_solver, sat_timeout_seconds. Bỏ qua hai dependency đầu thì dùng encode_public_state và solve của dự án; khi chúng chưa triển khai, lỗi đó được truyền ra, không có nhánh giải giả.
+LogicAgent nhận keyword encoder, sat_solver, sat_timeout_seconds. Bỏ qua hai dependency đầu thì dùng encode_public_state và solve của dự án; cả hai đã triển khai; lỗi được truyền ra, không có nhánh giải giả.
 
 StateEncoder/SatSolver là Protocol mô tả chữ ký hàm; không cần thư viện DI. Có thể truyền hàm hoặc callable object. sat_timeout_seconds là giới hạn cho **từng SAT call**, None là không giới hạn; không phải giới hạn toàn phiên. Runner có thể truyền solver wrapper giới hạn thêm theo thời gian còn lại của toàn phiên khi Phúc triển khai.
 
@@ -207,7 +207,7 @@ for decision in controller.iter_solve():
 controller.export_trace(path)
 ```
 
-Đây là ví dụ giao tiếp, chưa phải demo end-to-end với DPLL/Encoder/Engine thật. puzzle_id do bên khởi tạo truyền từ metadata đã load; controller không đọc engine._puzzle.
+Giao tiếp này đã được nghiệm thu terminal bằng DPLL/Encoder/Engine thật; GUI PR #9 dùng wiring này; runner còn chờ. puzzle_id do bên khởi tạo truyền từ metadata đã load; controller không đọc engine._puzzle.
 
 ### Phiên và các phương thức
 
@@ -241,3 +241,8 @@ Nếu public snapshot không đọc/validate được trước khi bắt đầu 
 ### Phạm vi kiểm thử
 
 Test controller thực thi luồng với public snapshots/scripted responses; có một ca dùng LogicAgent thật + fixed CNF + SAT oracle, và một ca đi đủ chuỗi 8 reveal với fixture thật nhưng quyết định/submit scripted. Chúng kiểm tra điều phối, không chứng minh Encoder/DPLL/Engine production đã hoạt động hoặc puzzle được giải bằng toàn bộ module thật. Không dùng stats của test doubles trong báo cáo thí nghiệm.
+
+
+## Entry point GUI và terminal
+
+Source/main.py có main(argv=None), parse/validate trước khi chọn chế độ: không tham số gọi gui.app.launch; --puzzle chọn CLI; --help/--check không mở cửa sổ. Giữ --check import-only và --puzzle/--trace/--sat-timeout. Parser không đổi API core. CLI gọi controller.iter_solve, chỉ hiển thị accepted steps và outcome, tạo thư mục trace ở tầng gọi. Timeout áp dụng mỗi SAT call. Exit code 0: SOLVED/check/help; 1: terminal không SOLVED hoặc lỗi; 2: tham số sai. CLI không chạy uniqueness, batch thí nghiệm hoặc GUI. Import launch chỉ ở nhánh GUI; không xóa parser/validation CLI khi ghép. Chi tiết và ví dụ ở Source/README.md.

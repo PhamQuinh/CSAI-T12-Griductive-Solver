@@ -6,11 +6,11 @@ Repo đích: [PhamQuinh/CSAI-T12-Griductive-Solver](https://github.com/PhamQuinh
 
 ## Trạng thái thực tế
 
-Dự án **chưa phải game chơi được**. LogicAgent đã có classify/next_move và kiểm thử độc lập; Encoder, DPLL, Engine và GUI vẫn còn `NotImplementedError`. Bộ quy ước chung đã được chốt ở tài liệu kiến trúc; đổi hợp đồng phải trao đổi với bên sử dụng.
+Cập nhật 14/11/2026: phần lõi Encoder, DPLL, semantics, Engine, loader, Agent và controller đã tích hợp thật sau PR #4–#7. Sáu puzzle (3 màn 3×3, 3 màn 4×4) giải được qua terminal; uniqueness full clue set được kiểm tra offline riêng. PARITY và COMMON_NEIGHBORS đã có ở tầng logic/vùng.
 
-A0 đã có mapping, kiểu kết quả submit và ngữ cảnh timeout. Agent dùng được các hàm mã hóa/SAT truyền vào; mặc định vẫn gọi entry point thật của Triệu/Vinh, không dùng test oracle làm fallback. Controller đã có Hint/Step/Auto Solve iterator, phiên trace và Restart; kiểm thử bằng public-only scripted Engine. Tích hợp game thật chưa hoàn thành.
+Đợt hoàn thiện Task A trên base acbee5a có 205 test pass, gồm test production pipeline và CLI. Test oracle/scripted ports chỉ phục vụ kiểm thử độc lập, không phải fallback của chương trình. Phần Task A này đã merge qua PR #8 tại c225a54; bản ghép GUI mới được kiểm tra riêng, không gán kết quả mới cho commit cũ.
 
-`--check` chỉ kiểm tra import; không chứng minh thuật toán đúng. Đã có puzzle demo 3×3 được vét cạn kiểm chứng và bộ kiểm tra fixture/export trace. Chưa có số liệu thực nghiệm, báo cáo PDF hoặc video. Biên bản Word hiện có trong `report/`.
+Bản tích hợp PR #9 ghép GUI của Thái với main, giữ cả GUI lẫn CLI; đang chờ người dùng review/merge PR trên GitHub. Runner thí nghiệm, số liệu hiệu năng, Report.pdf và video còn chờ. Xem docs/gui-integration-review.md để phân biệt test tự động với nghiệm thu GUI trực tiếp; --check chỉ kiểm tra import.
 
 ## Thành viên và tài liệu
 
@@ -30,13 +30,13 @@ A0 đã có mapping, kiểu kết quả submit và ngữ cảnh timeout. Agent d
 4. [Checklist đối chiếu đề](docs/roadmap.md).
 5. [Thông tin thành viên và đóng góp](docs/contributions.md).
 
-Phần A đã có [hướng dẫn bàn giao cho B/C/D/E](docs/task-a-handoff.md) và [bản nguồn chương báo cáo](report/task-a.md). Tài liệu bàn giao ghi rõ API mới chỉ dùng sau khi các nhánh liên quan được đưa lên và merge; test độc lập chưa thay cho nghiệm thu hệ thống thật.
+Phần A đã có [hướng dẫn bàn giao cho B/C/D/E](docs/task-a-handoff.md) và [bản nguồn chương báo cáo](report/task-a.md). Tài liệu bàn giao phân biệt nghiệm thu terminal production đã đạt với các cổng GUI/runner và bài nộp còn chờ.
 
 Ngày 6: giải terminal; ngày 7–8: GUI tích hợp; ngày 9: đủ tính năng và hai mở rộng; ngày 11: số liệu/báo cáo nháp; ngày 13: bản nộp; ngày 14: dự phòng. Đây là mốc tương đối, chưa phải deadline chính thức của lớp.
 
-## Chạy bộ khung
+## Chạy GUI hoặc terminal
 
-Python 3.11 trở lên; chưa có thư viện bên ngoài. Tkinter là GUI dự kiến, không cài bằng pip.
+Python 3.11 trở lên, dùng thư viện chuẩn. Dùng GUI cần Tkinter/Tcl-Tk và desktop; không cài Tkinter bằng pip.
 
 ```powershell
 python -m venv .venv
@@ -44,7 +44,19 @@ python -m venv .venv
 .\.venv\Scripts\python.exe Source/main.py --check
 ```
 
-Kiểm tra nhanh: `python Source/main.py --check`. Chạy không có `--check` chỉ in hướng dẫn, chưa mở game. Xem [Source/README.md](Source/README.md) để chạy từ thư mục mã nguồn.
+Chạy không tham số để mở GUI của Thái:
+
+~~~powershell
+python Source/main.py
+~~~
+
+Chạy terminal thật và xuất trace:
+
+~~~powershell
+python Source/main.py --puzzle data/puzzles/demo_3x3_chain.json --trace outputs/demo-trace.json --sat-timeout 5
+~~~
+
+Chạy không tham số mở GUI. --help in trợ giúp; --check kiểm tra import; cả hai không mở cửa sổ. CLI tự giải một puzzle, không chơi tương tác, không chạy uniqueness hoặc benchmark. Xem [Source/README.md](Source/README.md) để biết đường dẫn, exit code và timeout.
 
 ## Cấu trúc
 
@@ -68,7 +80,7 @@ docs/                        Kế hoạch, kiến trúc, checklist, đóng góp
 report/                      Biên bản, nguồn báo cáo và tài liệu video
 ```
 
-Dữ liệu có demo_3x3_chain.json. Tests kiểm tra fixture, trace, mapping, biên dữ liệu, Agent với CNF/oracle độc lập và controller với scripted ports. Đây chưa phải kiểm chứng DPLL/Encoder/Engine thật hoặc game end-to-end.
+Dữ liệu có sáu puzzle 3×3/4×4. Tests gồm kiểm thử từng module, oracle/scripted ports độc lập, test_production_integration.py chạy toàn bộ lõi thật và test_cli.py kiểm tra entry point. Test GUI mới kiểm tra thao tác/worker/render với backend thật; nghiệm thu trực tiếp được ghi riêng trong docs/gui-integration-review.md. Chưa đo hiệu năng bằng runner.
 
 ## Quy tắc cốt lõi
 

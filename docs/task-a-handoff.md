@@ -4,15 +4,15 @@ Tài liệu ngắn để nối phần của Quỳnh với B/C/D/E. Chi tiết h�
 
 ## Trạng thái và thứ tự đưa lên main
 
-Phần làm độc lập đã có: mapping/kiểu dữ liệu dùng chung, LogicAgent, controller, phiên trace và xuất JSON. Encoder, DPLL, Engine và GUI trong bản đang đối chiếu vẫn là stub. Việc chưa thấy triển khai trên main không có nghĩa các thành viên chưa làm trên nhánh riêng.
+Phần làm độc lập đã có: mapping/kiểu dữ liệu dùng chung, LogicAgent, controller, phiên trace và xuất JSON. Encoder/DPLL/Engine đã merge và nghiệm thu với Agent/controller thật; GUI đã có trong PR #9 và đang ghép tại nhánh codex/integrate-gui-cli, chưa merge main. Chưa suy ra tiến độ trên máy/nhánh riêng của thành viên.
 
 Các nhánh Task A phụ thuộc theo thứ tự:
 
 1. feature/task-a-contracts: hợp đồng A0 và mapping — đã merge qua PR #2.
 2. feature/logic-agent: Agent, kế thừa A0 — đã merge qua PR #3.
-3. feature/game-controller: controller, tài liệu bàn giao và báo cáo nguồn, kế thừa Agent — chuẩn bị PR tiếp theo, chưa merge tại thời điểm cập nhật.
+3. feature/game-controller: controller, tài liệu bàn giao và báo cáo nguồn, kế thừa Agent — đã merge qua PR #4.
 
-A0 và Agent đã có trên main. Phần controller và các tài liệu mới chỉ trở thành bản chung sau khi PR controller được merge. Không yêu cầu thành viên gọi API mới khi họ chưa có commit tương ứng. Merge theo thứ tự trên. Nếu squash/rebase merge, phải đối chiếu lại ancestry của nhánh kế tiếp trước khi mở PR; không tự force-push nhánh chung.
+PR #4 controller, #5 Engine, #7 DPLL và #6 Encoder đã merge; Task A production/CLI đã merge qua PR #8 tại c225a54. Bản tích hợp ghép PR #9 head 8fee570 với main c225a54 được chuẩn bị trên codex/integrate-gui-cli để cập nhật feature/gui; chờ người dùng review/merge PR #9. Đối chiếu diff của nhánh trước khi sử dụng phần bổ sung này.
 
 ## Vinh — SAT solver
 
@@ -37,7 +37,7 @@ Nghiệm thu chung: public state đầu của demo_3x3_chain cho công thức t�
 
 ## Phúc — Engine và thí nghiệm
 
-Wiring dự kiến sau khi loader/Engine thật được cài đặt:
+Wiring production đã nghiệm thu:
 
 ```python
 agent = LogicAgent()
@@ -45,7 +45,7 @@ engine = GameEngine(puzzle, classify_public=agent.classify)
 controller = GameController(engine, agent, puzzle_id=puzzle.id)
 ```
 
-Đây là cách nối các thành phần, chưa phải lệnh demo chạy được khi các thuật toán còn stub.
+Đây là wiring production đang được terminal sử dụng; không có fallback bằng oracle.
 
 - public_state() trả PublicState bằng tuple, phủ đủ metadata nhân vật, không chứa Card/Puzzle hoặc hidden fields. Có thể dùng validate_public_state để kiểm tra hình dạng; nó không thay validator clue/puzzle đầy đủ.
 - submit phải phân loại lại snapshot mới với caller=QueryCaller.ENGINE. Đừng tin verdict được controller/UI gửi vào là proof sẵn.
@@ -78,13 +78,13 @@ Ngừng lấy phần tử iterator là pause. Restart/start_session làm iterato
 
 Phân biệt: UNKNOWN là trạng thái nhân vật; STUCK là phiên không có bước; INCONSISTENT là KB mâu thuẫn; TIMEOUT/ERROR là sự cố vận hành. Hiển thị lỗi và cho Restart/phiên mới phù hợp, không đổi chúng thành kết luận vô tội.
 
-## Các cổng nghiệm thu A7 còn chờ
+## Các cổng nghiệm thu A7 — cập nhật 14/11/2026
 
-- [ ] B/C: Encoder + DPLL thật cho SAT(KB), UNSAT(KB ∧ -2) ở snapshot đầu.
-- [ ] A/B/C: Agent thật chỉ forced B1 ở đầu; các ô khác UNKNOWN.
-- [ ] D: Loader/Engine thật vượt kiểm thử public boundary, từ chối, accepted và Restart.
-- [ ] A/B/C/D: demo 3×3 mở B1 → C1 → A2 → B2 → C2 → A3 → B3 → C3 bằng các module thật.
-- [ ] B/D: uniqueness full clue set được kiểm tra riêng, không ép hidden labels.
+- [x] B/C: Encoder + DPLL thật cho SAT(KB), UNSAT(KB ∧ -2) ở snapshot đầu.
+- [x] A/B/C: Agent thật chỉ forced B1 ở đầu; các ô khác UNKNOWN.
+- [x] D: Loader/Engine thật vượt kiểm thử public boundary, từ chối, accepted và Restart.
+- [x] A/B/C/D: demo 3×3 mở B1 → C1 → A2 → B2 → C2 → A3 → B3 → C3 bằng các module thật.
+- [x] B/D: uniqueness full clue set được kiểm tra riêng, không ép hidden labels.
 - [ ] A/E: GUI manual/Hint/Auto Solve/highlight và xử lý trạng thái/lỗi.
 - [ ] D: runner thống kê thật, cùng dataset/cấu hình, failure và timeout giữ trong kết quả.
 - [ ] Cả nhóm: chạy từ môi trường mới, báo cáo/PDF/video và gói nộp.
@@ -93,4 +93,17 @@ Không đánh dấu những ô trên chỉ vì test oracle/scripted ports đã p
 
 ## Phần báo cáo Task A
 
-Bản nguồn tại [report/task-a.md](../report/task-a.md). Quỳnh có thể đưa nội dung kiến trúc, entailment, giả mã, trace và kiểm thử vào báo cáo chung. Chương DPLL/CNF/uniqueness/GUI/thí nghiệm vẫn do người phụ trách viết. Cần cập nhật kết quả và ảnh thật sau khi A7 đạt, không sử dụng scripted results làm số liệu thực nghiệm.
+Bản nguồn tại [report/task-a.md](../report/task-a.md). Quỳnh có thể đưa nội dung kiến trúc, entailment, giả mã, trace và kiểm thử vào báo cáo chung. Chương DPLL/CNF/uniqueness/GUI/thí nghiệm vẫn do người phụ trách viết. Đã cập nhật kết quả chức năng terminal thật của A7 lõi. Ảnh GUI, benchmark và bài báo cáo toàn nhóm còn chờ; không dùng scripted results làm số liệu thực nghiệm.
+
+
+## Checklist giao tiếp còn chờ — không triển khai thay B/D/E
+
+- [ ] Thái: manual gọi engine.submit; Hint gọi controller.hint và không reveal. Auto Solve dùng duy nhất controller.iter_solve.
+- [ ] Thái: sau manual gọi start_session trước auto; Restart qua controller; Load tạo candidate Engine/controller mới, chỉ thay UI sau khi load thành công.
+- [ ] Thái: widget ở main thread, khóa thao tác ngoài controller khi worker chạy; bỏ kết quả/iterator phiên cũ; hiển thị riêng STUCK/INCONSISTENT/TIMEOUT/ERROR và highlight cả hai mở rộng.
+- [ ] Phúc: runner dùng cùng controller; cộng queries trong steps và final_queries đúng một lần, không cộng lại stats timeout hoặc queries Hint.
+- [ ] Phúc/Vinh: uniqueness offline dùng full clues, không hidden labels; khi timeout đọc completed_results và partial stats riêng; không gộp vào gameplay trace.
+- [ ] Phúc: xử lý giới hạn toàn phiên bằng thời gian còn lại cho SAT call nếu có; CLI hiện chỉ có hạn mỗi call. Số liệu chưa biết để trống, giữ failures/timeouts.
+- [ ] Quỳnh: nghiệm thu GUI/runner sau bàn giao rồi cập nhật báo cáo/gói nộp.
+
+Để tự kiểm tra trước bàn giao: chạy test_production_integration.py và test_cli.py, hoặc CLI một puzzle với --trace. Không cần GUI để kiểm tra wiring lõi.

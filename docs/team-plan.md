@@ -18,7 +18,7 @@ Email và theo dõi kết quả thực tế: [contributions.md](contributions.md
 
 - Python; GUI desktop dự kiến Tkinter; dữ liệu JSON.
 - FACT, SAME, DIFFERENT, EXACTLY, AT_LEAST, AT_MOST; ROW, COLUMN, NEIGHBORS, EXPLICIT.
-- Hai mở rộng dự kiến: PARITY và COMMON_NEIGHBORS; cần đủ evaluator/encoding hoặc region resolver, GUI và test tương ứng.
+- Hai mở rộng PARITY và COMMON_NEIGHBORS đã có evaluator/encoding hoặc region resolver và test; nghiệm thu GUI/highlight còn chờ.
 - No-guess, Load, Restart, Hint, Auto Solve, highlight, trace và uniqueness riêng.
 - Mục tiêu nhóm: 3 màn 3×3, 3 màn 4×4 được kiểm định. Đây không phải số lượng thầy ấn định. 5×5 tùy chọn.
 - Chưa làm tài khoản, database, NLP, triển khai online, bộ sinh puzzle tổng quát, animation cầu kỳ hoặc SAT nâng cao.
@@ -34,9 +34,9 @@ Email và theo dõi kết quả thực tế: [contributions.md](contributions.md
 
 Nghiệm thu: Agent không nhận Puzzle/Card, không dùng một model làm proof; giải 3×3 theo quá trình mở thẻ và dừng đúng khi kẹt/mâu thuẫn.
 
-Tiến độ kỹ thuật: A0 đã có hợp đồng và mapping; A1–A3 đã có dependency injection, classify/next_move và test oracle độc lập. A4–A6 đã có controller/Hint/phiên trace/Restart và test scripted reveal loop. Engine/DPLL/Encoder/GUI thật và runner chưa nghiệm thu end-to-end. Không hiểu phần A đã hoàn thành toàn bộ chỉ từ các unit test.
+Tiến độ kỹ thuật: A0 đã có hợp đồng và mapping; A1–A3 đã có dependency injection, classify/next_move và test oracle độc lập. A4–A6 đã có controller/Hint/phiên trace/Restart và test scripted reveal loop. Encoder/DPLL/Engine thật đã ghép với Agent/controller và nghiệm thu terminal sáu puzzle. Đợt hoàn thiện Task A có test production và CLI chạy lại được; GUI PR #9 đang được ghép với CLI và kiểm tra chung; runner còn chờ, không xem A7 toàn bộ đã hoàn thành.
 
-Đã chuẩn bị [bàn giao theo người nhận](task-a-handoff.md) và [bản nguồn báo cáo A](../report/task-a.md). A7 và phần kết quả sau tích hợp của A8 còn chờ các module thật; không tạo số liệu hoặc kết quả production từ test doubles.
+Đã chuẩn bị [bàn giao theo người nhận](task-a-handoff.md) và [bản nguồn báo cáo A](../report/task-a.md). A7 lõi terminal đã đạt; A8 đã bổ sung kết quả chức năng thật. Còn chờ chốt nghiệm thu GUI PR #9, runner/thí nghiệm và nội dung báo cáo toàn nhóm; không dùng test doubles làm số liệu.
 
 ## Task B — Vinh
 
@@ -54,7 +54,7 @@ Mốc: DPLL cơ bản ngày 5, tích hợp ngày 6, uniqueness/stats ngày 9. Vi
 2. Sáu encoder cơ bản, counting dùng tổ hợp; k=0/k=n và validation cả khi gọi Encoder trực tiếp.
 3. encode_clues dùng chung; encode_public_state chỉ dùng revealed clues và known verdicts.
 4. Evaluator trực tiếp không gọi CNF/SAT; đối chiếu assignment nhỏ.
-5. PARITY dự kiến chuỗi XOR với biến phụ, kiểm tra từng cổng và cả chuỗi.
+5. PARITY đã triển khai chuỗi XOR với biến phụ, có kiểm tra từng cổng và cả chuỗi.
 
 Mốc: core ngày 5, tích hợp ngày 6, PARITY ngày 9. Nghiệm thu: không có CNF viết tay riêng từng màn; với biến phụ, clue đúng tương đương tồn tại cách gán phụ thỏa CNF.
 

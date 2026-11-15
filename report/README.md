@@ -4,7 +4,7 @@
 
 [Biên bản họp nhóm và lịch 14 ngày](Bien_ban_hop_nhom_Griductive_14_ngay.docx) là tài liệu điều phối, không phải báo cáo nộp. Ngày họp/địa điểm còn để trống; không suy ra từ thời gian tạo file.
 
-[Bản nguồn phần Logic Agent và controller của Quỳnh](task-a.md) có mô hình, giả mã, giải thích trace, kiểm thử và giới hạn. Đây là nội dung để ghép vào báo cáo chung, chưa phải Report.pdf; không có kết quả thí nghiệm hoặc ảnh GUI thật. [Hướng dẫn bàn giao](../docs/task-a-handoff.md) ghi các mục cần nghiệm thu khi module của nhóm sẵn sàng.
+[Bản nguồn phần Logic Agent và controller của Quỳnh](task-a.md) có mô hình, giả mã, giải thích trace, kiểm thử và giới hạn. Đây là nội dung để ghép vào báo cáo chung, chưa phải Report.pdf; không có kết quả thí nghiệm hoặc ảnh GUI thật. Đã bổ sung bảng kết quả chức năng terminal thật và cách chạy lại; chưa coi đó là số liệu hiệu năng. [Hướng dẫn bàn giao](../docs/task-a-handoff.md) tách A7 lõi đã đạt, bản ghép GUI PR #9 đang kiểm tra và runner/bài nộp còn chờ. Kết quả tích hợp GUI/CLI mới ở docs/gui-integration-review.md, chưa coi là chương E hoặc nghiệm thu toàn bộ GUI.
 
 ## Phân công và mốc
 
