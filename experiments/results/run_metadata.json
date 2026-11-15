@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "run_id": "official-v1",
+  "created_at": "2026-11-15T23:34:10+07:00",
+  "git_commit": "35682b6bf095a6bdf9fd91e75894f2f4b767ac69",
+  "git_dirty": false,
+  "python_version": "3.11.9",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "configuration": "default",
+  "puzzle_ids": [
+    "demo_3x3_chain",
+    "puzzle_3x3_counting",
+    "puzzle_3x3_extensions",
+    "puzzle_4x4_basic",
+    "puzzle_4x4_extensions",
+    "puzzle_4x4_mixed"
+  ],
+  "sat_timeout_seconds": 5.0,
+  "run_timeout_seconds": null,
+  "errors": []
+}
