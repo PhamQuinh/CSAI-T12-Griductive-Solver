@@ -29,7 +29,7 @@ $env:PYTHONPATH = (Resolve-Path Source).Path
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-Discover hiện chạy 205 test ở checkout hoàn thiện Task A trên base acbee5a: module B/C/D, các test doubles độc lập, 9 test production integration và 12 test CLI. Không dùng assert NotImplementedError hoặc skip để thay kiểm thử tính đúng.
+Checkpoint Task A trước PR #9 có 205 test trên base acbee5a, đã merge qua PR #8. Bản ghép thêm 53 test GUI của Thái và một test xác nhận CLI không tạo Tk (13 test CLI, 9 test production integration). Kết quả tổng hợp được ghi ở docs/gui-integration-review.md. Không dùng assert NotImplementedError hoặc skip để thay kiểm thử tính đúng.
 
 ## Nghiệm thu tích hợp chung
 
@@ -68,7 +68,7 @@ test_sample_puzzle.py hiện tự liệt kê 512 assignments và đánh giá b�
 - test_production_integration.py dùng dependency mặc định của LogicAgent, loader/Engine/controller thật; kiểm tra snapshot đầu, rejected/accepted, demo chain, sáu puzzle, trace và uniqueness offline riêng, Hint/Restart và iterator.
 - STUCK dùng manh mối hợp lệ nhưng không đủ dữ kiện; INCONSISTENT tạo public KB lỗi ở tầng logic, không làm yếu loader. Timeout Agent/Engine dùng DPLL thật với clock điều khiển, kiểm tra partial queries và không reveal.
 - test_cli.py chạy subprocess từ gốc repo, Source và thư mục ngoài; kiểm tra help/check, parser, success/trace, file thiếu/JSON sai, export failure và timeout có trace. Đã kiểm tra lỗi chuẩn hóa/so sánh đường dẫn không bắt đầu game hay ghi đè trace; lỗi bất ngờ sau một accepted reveal vẫn giữ bước thật và queries. Fault injection chỉ dùng cho clock, I/O đường dẫn, lỗi bất ngờ và status INCONSISTENT vốn bị loader chặn; không dùng để chứng minh các ca giải thông thường.
-- Kiểm thử độc lập có oracle/scripted ports vẫn được giữ; không dùng stats của chúng làm benchmark. Thí nghiệm hiệu năng và GUI chưa được bộ test này nghiệm thu.
+- Kiểm thử độc lập có oracle/scripted ports vẫn được giữ; không dùng stats của chúng làm benchmark. Thí nghiệm hiệu năng không được bộ test này nghiệm thu. GUI có test_gui_*.py riêng; nghiệm thu trực tiếp được ghi riêng với bộ test tự động.
 
 ~~~powershell
 $env:PYTHONPATH = (Resolve-Path Source).Path

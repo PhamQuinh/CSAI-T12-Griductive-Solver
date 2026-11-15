@@ -1,6 +1,6 @@
 # Kiến trúc và hợp đồng giao tiếp
 
-Cập nhật 14/11/2026: hợp đồng lõi đã được nối bằng Encoder/DPLL/Engine thật và nghiệm thu terminal trên sáu puzzle. GUI/runner chưa nghiệm thu. Test doubles vẫn chỉ phục vụ kiểm thử độc lập; xem tests/README.md và Source/README.md.
+Cập nhật 14/11/2026: hợp đồng lõi đã được nối bằng Encoder/DPLL/Engine thật và nghiệm thu terminal trên sáu puzzle. GUI PR #9 được ghép ở nhánh codex/integrate-gui-cli; kết quả và giới hạn nghiệm thu ở gui-integration-review.md. Runner còn chờ. Test doubles vẫn chỉ phục vụ kiểm thử độc lập; xem tests/README.md và Source/README.md.
 
 ## Ranh giới dữ liệu
 
@@ -207,7 +207,7 @@ for decision in controller.iter_solve():
 controller.export_trace(path)
 ```
 
-Giao tiếp này đã được nghiệm thu terminal bằng DPLL/Encoder/Engine thật; GUI/runner chưa tích hợp. puzzle_id do bên khởi tạo truyền từ metadata đã load; controller không đọc engine._puzzle.
+Giao tiếp này đã được nghiệm thu terminal bằng DPLL/Encoder/Engine thật; GUI PR #9 dùng wiring này; runner còn chờ. puzzle_id do bên khởi tạo truyền từ metadata đã load; controller không đọc engine._puzzle.
 
 ### Phiên và các phương thức
 
@@ -243,6 +243,6 @@ Nếu public snapshot không đọc/validate được trước khi bắt đầu 
 Test controller thực thi luồng với public snapshots/scripted responses; có một ca dùng LogicAgent thật + fixed CNF + SAT oracle, và một ca đi đủ chuỗi 8 reveal với fixture thật nhưng quyết định/submit scripted. Chúng kiểm tra điều phối, không chứng minh Encoder/DPLL/Engine production đã hoạt động hoặc puzzle được giải bằng toàn bộ module thật. Không dùng stats của test doubles trong báo cáo thí nghiệm.
 
 
-## Entry point terminal Task A
+## Entry point GUI và terminal
 
-Source/main.py có main(argv=None), giữ --check import-only và bổ sung --puzzle/--trace/--sat-timeout. Parser không đổi API core. CLI gọi controller.iter_solve, chỉ hiển thị accepted steps và outcome, tạo thư mục trace ở tầng gọi. Timeout áp dụng mỗi SAT call. Exit code 0: SOLVED/check/help; 1: terminal không SOLVED hoặc lỗi; 2: tham số sai. CLI không chạy uniqueness, batch thí nghiệm hoặc GUI. Chi tiết và ví dụ ở Source/README.md.
+Source/main.py có main(argv=None), parse/validate trước khi chọn chế độ: không tham số gọi gui.app.launch; --puzzle chọn CLI; --help/--check không mở cửa sổ. Giữ --check import-only và --puzzle/--trace/--sat-timeout. Parser không đổi API core. CLI gọi controller.iter_solve, chỉ hiển thị accepted steps và outcome, tạo thư mục trace ở tầng gọi. Timeout áp dụng mỗi SAT call. Exit code 0: SOLVED/check/help; 1: terminal không SOLVED hoặc lỗi; 2: tham số sai. CLI không chạy uniqueness, batch thí nghiệm hoặc GUI. Import launch chỉ ở nhánh GUI; không xóa parser/validation CLI khi ghép. Chi tiết và ví dụ ở Source/README.md.

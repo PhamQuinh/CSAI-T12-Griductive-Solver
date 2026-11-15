@@ -34,9 +34,9 @@ Email và theo dõi kết quả thực tế: [contributions.md](contributions.md
 
 Nghiệm thu: Agent không nhận Puzzle/Card, không dùng một model làm proof; giải 3×3 theo quá trình mở thẻ và dừng đúng khi kẹt/mâu thuẫn.
 
-Tiến độ kỹ thuật: A0 đã có hợp đồng và mapping; A1–A3 đã có dependency injection, classify/next_move và test oracle độc lập. A4–A6 đã có controller/Hint/phiên trace/Restart và test scripted reveal loop. Encoder/DPLL/Engine thật đã ghép với Agent/controller và nghiệm thu terminal sáu puzzle. Đợt hoàn thiện Task A có test production và CLI chạy lại được; GUI/runner còn chờ, không xem A7 toàn bộ đã hoàn thành.
+Tiến độ kỹ thuật: A0 đã có hợp đồng và mapping; A1–A3 đã có dependency injection, classify/next_move và test oracle độc lập. A4–A6 đã có controller/Hint/phiên trace/Restart và test scripted reveal loop. Encoder/DPLL/Engine thật đã ghép với Agent/controller và nghiệm thu terminal sáu puzzle. Đợt hoàn thiện Task A có test production và CLI chạy lại được; GUI PR #9 đang được ghép với CLI và kiểm tra chung; runner còn chờ, không xem A7 toàn bộ đã hoàn thành.
 
-Đã chuẩn bị [bàn giao theo người nhận](task-a-handoff.md) và [bản nguồn báo cáo A](../report/task-a.md). A7 lõi terminal đã đạt; A8 đã bổ sung kết quả chức năng thật. Còn chờ GUI, runner/thí nghiệm và nội dung báo cáo toàn nhóm; không dùng test doubles làm số liệu.
+Đã chuẩn bị [bàn giao theo người nhận](task-a-handoff.md) và [bản nguồn báo cáo A](../report/task-a.md). A7 lõi terminal đã đạt; A8 đã bổ sung kết quả chức năng thật. Còn chờ chốt nghiệm thu GUI PR #9, runner/thí nghiệm và nội dung báo cáo toàn nhóm; không dùng test doubles làm số liệu.
 
 ## Task B — Vinh
 

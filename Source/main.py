@@ -1,4 +1,4 @@
-"""Terminal entry point using the same controller as GUI and experiments."""
+"""GUI and terminal entry point using the same Engine and controller."""
 
 import argparse
 from dataclasses import asdict
@@ -35,7 +35,9 @@ def _positive_seconds(value: str) -> float:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Griductive no-guess terminal solver")
+    parser = argparse.ArgumentParser(
+        description="Griductive Solver: launch GUI by default; use --puzzle for CLI solving."
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Check module imports only")
     mode.add_argument("--puzzle", type=Path, help="Puzzle JSON path, relative to current directory")
@@ -61,7 +63,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"OK: {len(MODULES)} modules imported. Import check only; no solver/game execution.")
         return 0
     if args.puzzle is None:
-        parser.print_help()
+        from griductive.gui.app import launch
+
+        launch()
         return 0
 
     try:

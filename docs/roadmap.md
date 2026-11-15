@@ -31,7 +31,7 @@
 - [ ] Link Google Drive video xem được bằng cửa sổ ẩn danh, không dùng YouTube.
 - [ ] Đóng gói MSSV, hướng dẫn chạy và requirements; kiểm tra giới hạn 20 MB.
 
-Test và CLI bổ sung ở nhánh codex/task-a-production-integration, chờ merge; checkpoint 14/11/2026: 205 test pass, sáu CLI run SOLVED, uniqueness offline riêng đều UNIQUE. GUI, thí nghiệm, PDF/video/gói nộp chưa đạt chỉ từ các kiểm tra này.
+Task A đã merge qua PR #8; checkpoint 14/11/2026: 205 test pass, sáu CLI run SOLVED, uniqueness offline riêng đều UNIQUE. Bản ghép GUI PR #9 đang ở nhánh codex/integrate-gui-cli; xem gui-integration-review.md để biết các kết quả mới và mục còn chờ. Chưa đánh dấu hoàn tất GUI/runner, thí nghiệm, PDF/video/gói nộp từ kết quả terminal.
 
 ## Chủ trì nghiệm thu theo rubric
 

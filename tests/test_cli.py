@@ -32,7 +32,7 @@ class CliTests(unittest.TestCase):
                               capture_output=True, text=True, encoding="utf-8", timeout=30)
 
     def test_help_and_import_check_do_not_solve(self):
-        for args in ((), ("--help",), ("--check",)):
+        for args in (("--help",), ("--check",)):
             result = self.run_cli(*args)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertNotIn("STEP ", result.stdout)
@@ -55,6 +55,16 @@ class CliTests(unittest.TestCase):
                     self.assertIn("OUTCOME SOLVED: 8 reveals", result.stdout)
                     self.assertNotIn("hidden_status", result.stdout)
                     self.assertNotIn("assignment", result.stdout)
+
+    def test_puzzle_mode_does_not_launch_gui_or_construct_tk(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / "headless.json"
+            with patch("griductive.gui.app.launch", side_effect=AssertionError("CLI launched GUI")), \
+                    patch("tkinter.Tk", side_effect=AssertionError("CLI constructed Tk")), \
+                    redirect_stdout(io.StringIO()):
+                code = terminal.main(["--puzzle", str(DEMO), "--trace", str(out)])
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["outcome"], "SOLVED")
 
     def test_trace_directory_created_and_json_matches_moves(self):
         with TemporaryDirectory() as tmp:

@@ -4,7 +4,7 @@ Tài liệu ngắn để nối phần của Quỳnh với B/C/D/E. Chi tiết h�
 
 ## Trạng thái và thứ tự đưa lên main
 
-Phần làm độc lập đã có: mapping/kiểu dữ liệu dùng chung, LogicAgent, controller, phiên trace và xuất JSON. Encoder/DPLL/Engine đã merge và nghiệm thu với Agent/controller thật; GUI vẫn là stub trên main. Chưa suy ra tiến độ trên máy/nhánh riêng của thành viên.
+Phần làm độc lập đã có: mapping/kiểu dữ liệu dùng chung, LogicAgent, controller, phiên trace và xuất JSON. Encoder/DPLL/Engine đã merge và nghiệm thu với Agent/controller thật; GUI đã có trong PR #9 và đang ghép tại nhánh codex/integrate-gui-cli, chưa merge main. Chưa suy ra tiến độ trên máy/nhánh riêng của thành viên.
 
 Các nhánh Task A phụ thuộc theo thứ tự:
 
@@ -12,7 +12,7 @@ Các nhánh Task A phụ thuộc theo thứ tự:
 2. feature/logic-agent: Agent, kế thừa A0 — đã merge qua PR #3.
 3. feature/game-controller: controller, tài liệu bàn giao và báo cáo nguồn, kế thừa Agent — đã merge qua PR #4.
 
-PR #4 controller, #5 Engine, #7 DPLL và #6 Encoder đã merge; base hiện tại acbee5a. Test production/CLI và cập nhật tài liệu của đợt Task A ở nhánh codex/task-a-production-integration, chưa xác nhận merge. Đối chiếu diff của nhánh trước khi sử dụng phần bổ sung này.
+PR #4 controller, #5 Engine, #7 DPLL và #6 Encoder đã merge; Task A production/CLI đã merge qua PR #8 tại c225a54. Bản tích hợp ghép PR #9 head 8fee570 với main c225a54 được chuẩn bị trên codex/integrate-gui-cli để cập nhật feature/gui; chờ người dùng review/merge PR #9. Đối chiếu diff của nhánh trước khi sử dụng phần bổ sung này.
 
 ## Vinh — SAT solver
 

@@ -265,6 +265,10 @@ python Source/main.py --puzzle data/puzzles/demo_3x3_chain.json --trace outputs/
 
 A7 lõi terminal đã đạt trong phạm vi trên; nghiệm thu GUI và runner dùng chung controller còn chờ bàn giao. A8 đã có nội dung kiến trúc, thuật toán và kết quả chức năng thật; chưa phải báo cáo PDF cuối của cả nhóm. Chưa có ảnh GUI, CSV/runtime so sánh, video hoặc kiểm tra gói nộp trên môi trường mới. Tính duy nhất full clue set và khả năng giải tuần tự vẫn được kiểm tra như hai thuộc tính riêng.
 
+## Cập nhật tích hợp GUI ngày 15/11/2026
+
+PR #8 của Task A đã merge tại c225a54. Bản ghép PR #9 GUI của Thái với CLI giữ cả hai chế độ; kết quả test chung, bằng chứng GUI do người dùng thao tác và các mục chưa xác nhận được ghi riêng trong [biên bản tích hợp](../docs/gui-integration-review.md). Các số liệu 205 test của checkpoint trước ở trên là lịch sử; lần kiểm tra chung mới có 259 test pass. Không coi nội dung này là chương GUI của Thái hoặc nghiệm thu toàn bộ bài nộp.
+
 ## Tệp triển khai và nguồn đối chiếu
 
 - [Mapping dùng chung](../Source/griductive/core/variables.py).
