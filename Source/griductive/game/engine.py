@@ -99,15 +99,17 @@ class GameEngine:
                 f"Entailment proof ({proved}) contradicts stored solution ({card.hidden_status}) for {cell}"
             )
 
-        self._revealed_set.add(cell)
-        self._known_verdicts.append((cell, verdict))
-        self._revealed_clues.append(card.hidden_clue)
-
-        return SubmissionResult(
+        result = SubmissionResult(
             SubmissionStatus.ACCEPTED,
             queries=queries,
             revealed_clue=card.hidden_clue,
         )
+
+        self._revealed_set.add(cell)
+        self._known_verdicts.append((cell, verdict))
+        self._revealed_clues.append(card.hidden_clue)
+
+        return result
 
     def restart(self) -> None:
         """Restore exactly the initial public state."""

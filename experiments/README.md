@@ -1,6 +1,6 @@
 # Thí nghiệm — Task D
 
-Phúc viết runner; Quỳnh cung cấp controller/trace, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Chưa có runner hoặc kết quả thực nghiệm. Quy ước dưới đây là hợp đồng phiên bản 1.
+Phúc viết runner (`experiments/runner.py`); Quỳnh cung cấp controller/trace, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Bộ kết quả đã kiểm chứng trên 6 puzzle chuẩn nằm tại `experiments/results/`. Quy ước dưới đây là hợp đồng phiên bản 1.
 
 ## Cách đếm DPLL đã chốt
 
@@ -42,6 +42,27 @@ Mỗi đợt chạy có run_metadata.json và results.csv cùng thư mục. Meta
 
 Nếu có giới hạn toàn lượt, runner phải dùng thời gian còn lại để giới hạn từng SAT call và dừng với TIMEOUT; không chỉ kiểm tra sau khi solve đã treo quá hạn. Dùng cùng dataset, môi trường, quy tắc đếm và giới hạn cho mọi so sánh. Heuristic nâng cao chỉ làm sau khi core hoàn thành.
 
-## Lưu kết quả
+## Lưu kết quả và cách chạy lại
 
-results/ dành cho CSV/JSON đã kiểm tra và dùng báo cáo. Chạy tạm vào outputs/ ở gốc repo (đã ignore). Kèm puzzle IDs/cấu hình/cách chạy lại. GUI và runner dùng chung controller, không cài bộ giải riêng cho thí nghiệm. Mốc: dataset ngày 9, số liệu ngày 10–11.
+results/ dành cho CSV/JSON đã kiểm tra và dùng báo cáo (`results.csv`, `run_metadata.json`, và `uniqueness.csv` cho kiểm định offline riêng). Chạy tạm vào outputs/ ở gốc repo (đã ignore). Kèm puzzle IDs/cấu hình/cách chạy lại. GUI và runner dùng chung controller, không cài bộ giải riêng cho thí nghiệm. Mốc: dataset ngày 9, số liệu ngày 10–11.
+
+Chạy tạm vào `outputs/experiments` (mặc định):
+
+```powershell
+$env:PYTHONPATH = "Source"
+python experiments/runner.py --sat-timeout 5
+```
+
+Tái tạo bộ kết quả chính thức trong `experiments/results/`:
+
+```powershell
+$env:PYTHONPATH = "Source"
+python experiments/runner.py --out-dir experiments/results --configuration default --run-id official-v1 --sat-timeout 5 --uniqueness-out experiments/results/uniqueness.csv
+```
+
+Chạy kiểm thử tự động cho runner:
+
+```powershell
+$env:PYTHONPATH = "Source"
+python -m unittest discover -s tests -p "test_experiments.py" -v
+```

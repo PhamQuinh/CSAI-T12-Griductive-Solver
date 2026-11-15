@@ -1,0 +1,7 @@
+puzzle_id,size,configuration,outcome,primary_variables,peak_auxiliary_variables,initial_clauses,peak_clauses,sat_calls,decisions,propagations,backtracks,deduction_steps,runtime_seconds
+demo_3x3_chain,3,default,SOLVED,9,0,3,26,161,0,689,0,8,0.007932
+puzzle_3x3_counting,3,default,SOLVED,9,0,4,135,161,10,783,0,8,0.025497
+puzzle_3x3_extensions,3,default,SOLVED,9,3,2,37,161,0,730,0,8,0.009868
+puzzle_4x4_basic,4,default,SOLVED,16,0,3,59,511,0,3418,0,15,0.050327
+puzzle_4x4_extensions,4,default,SOLVED,16,2,3,58,511,0,3584,0,15,0.042663
+puzzle_4x4_mixed,4,default,SOLVED,16,0,4,99,511,488,4108,0,15,0.061184

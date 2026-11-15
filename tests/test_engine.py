@@ -138,9 +138,26 @@ class GameEngineTests(unittest.TestCase):
             verdicts=(("B1", Verdict.INNOCENT),),
             queries=queries,
         )
+        state_before = self.engine.public_state()
 
         with self.assertRaises(RuntimeError):
             self.engine.submit("B1", Verdict.INNOCENT)
+
+        self.assertEqual(state_before, self.engine.public_state())
+
+    def test_invalid_classifier_queries_do_not_mutate_state_on_accept(self):
+        bad_queries = (make_dummy_query(caller=QueryCaller.AGENT),)
+        self.classifier.return_value = Classification(
+            consistent=True,
+            verdicts=(("B1", Verdict.CRIMINAL),),
+            queries=bad_queries,
+        )
+        state_before = self.engine.public_state()
+
+        with self.assertRaises(ValueError):
+            self.engine.submit("B1", Verdict.CRIMINAL)
+
+        self.assertEqual(state_before, self.engine.public_state())
 
     def test_classifier_returning_invalid_type_raises_type_error(self):
         self.classifier.return_value = "not_a_classification"
