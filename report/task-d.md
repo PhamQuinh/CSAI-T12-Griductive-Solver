@@ -97,16 +97,16 @@ Bộ chạy thực nghiệm được thiết kế tuân thủ hợp đồng phi�
 
 ### 5.2. Kết quả thực nghiệm Gameplay trên 6 Puzzle chuẩn
 
-Bảng dưới đây là snapshot của lần đo cũ trong `experiments/results/results.csv`; số đếm đã tái lập nhưng metadata source cần đo lại sau khi commit bản sửa runner. Chưa dùng snapshot này làm bộ chính thức cuối. Bảng được trích (chạy trên Python 3.11.9, cấu hình `default`, `--sat-timeout 5`):
+Bảng dưới đây được sinh từ experiments/results/results.csv của đợt official-v1 đo lại bằng --require-clean-source. Source commit: 35682b6bf095a6bdf9fd91e75894f2f4b767ac69; git_dirty=false; thời điểm đo 2026-11-15T23:34:10+07:00, Python 3.11.9, cấu hình default, --sat-timeout 5. Metadata trỏ tới commit code sạch trước khi các artifacts kết quả được ghi và commit trong bước tiếp theo.
 
 | Puzzle ID | Size | Outcome | Primary Vars | Peak Aux Vars | Initial Clauses | Peak Clauses | SAT Calls | Decisions | Propagations | Backtracks | Deduction Steps | Runtime (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `demo_3x3_chain` | $3 \times 3$ | `SOLVED` | 9 | 0 | 3 | 26 | 161 | 0 | 689 | 0 | 8 | 0.007932 |
-| `puzzle_3x3_counting` | $3 \times 3$ | `SOLVED` | 9 | 0 | 4 | 135 | 161 | 10 | 783 | 0 | 8 | 0.025497 |
-| `puzzle_3x3_extensions` | $3 \times 3$ | `SOLVED` | 9 | 3 | 2 | 37 | 161 | 0 | 730 | 0 | 8 | 0.009868 |
-| `puzzle_4x4_basic` | $4 \times 4$ | `SOLVED` | 16 | 0 | 3 | 59 | 511 | 0 | 3418 | 0 | 15 | 0.050327 |
-| `puzzle_4x4_extensions` | $4 \times 4$ | `SOLVED` | 16 | 2 | 3 | 58 | 511 | 0 | 3584 | 0 | 15 | 0.042663 |
-| `puzzle_4x4_mixed` | $4 \times 4$ | `SOLVED` | 16 | 0 | 4 | 99 | 511 | 488 | 4108 | 0 | 15 | 0.061184 |
+| `demo_3x3_chain` | $3 \times 3$ | `SOLVED` | 9 | 0 | 3 | 26 | 161 | 0 | 689 | 0 | 8 | 0.007579 |
+| `puzzle_3x3_counting` | $3 \times 3$ | `SOLVED` | 9 | 0 | 4 | 135 | 161 | 10 | 783 | 0 | 8 | 0.017734 |
+| `puzzle_3x3_extensions` | $3 \times 3$ | `SOLVED` | 9 | 3 | 2 | 37 | 161 | 0 | 730 | 0 | 8 | 0.006918 |
+| `puzzle_4x4_basic` | $4 \times 4$ | `SOLVED` | 16 | 0 | 3 | 59 | 511 | 0 | 3418 | 0 | 15 | 0.029031 |
+| `puzzle_4x4_extensions` | $4 \times 4$ | `SOLVED` | 16 | 2 | 3 | 58 | 511 | 0 | 3584 | 0 | 15 | 0.032965 |
+| `puzzle_4x4_mixed` | $4 \times 4$ | `SOLVED` | 16 | 0 | 4 | 99 | 511 | 488 | 4108 | 0 | 15 | 0.053988 |
 
 ### 5.3. Kết quả kiểm định tính duy nhất Offline (`check_uniqueness_detailed`)
 
@@ -114,12 +114,12 @@ Bảng dưới đây trích xuất từ `experiments/results/uniqueness.csv` (m�
 
 | Puzzle ID | Size | Status | Primary Vars | Aux Vars | Full-Clue Clauses | SAT Calls | Decisions | Propagations | Backtracks | Solver Runtime (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `demo_3x3_chain` | $3 \times 3$ | `UNIQUE` | 9 | 0 | 17 | 2 | 0 | 18 | 0 | 0.000103 |
-| `puzzle_3x3_counting` | $3 \times 3$ | `UNIQUE` | 9 | 0 | 126 | 2 | 0 | 18 | 0 | 0.000549 |
-| `puzzle_3x3_extensions` | $3 \times 3$ | `UNIQUE` | 9 | 3 | 28 | 2 | 0 | 24 | 0 | 0.000251 |
-| `puzzle_4x4_basic` | $4 \times 4$ | `UNIQUE` | 16 | 0 | 43 | 2 | 0 | 32 | 0 | 0.000277 |
-| `puzzle_4x4_extensions` | $4 \times 4$ | `UNIQUE` | 16 | 2 | 42 | 2 | 0 | 36 | 0 | 0.000305 |
-| `puzzle_4x4_mixed` | $4 \times 4$ | `UNIQUE` | 16 | 0 | 83 | 2 | 0 | 32 | 0 | 0.000668 |
+| `demo_3x3_chain` | $3 \times 3$ | `UNIQUE` | 9 | 0 | 17 | 2 | 0 | 18 | 0 | 0.000168 |
+| `puzzle_3x3_counting` | $3 \times 3$ | `UNIQUE` | 9 | 0 | 126 | 2 | 0 | 18 | 0 | 0.000536 |
+| `puzzle_3x3_extensions` | $3 \times 3$ | `UNIQUE` | 9 | 3 | 28 | 2 | 0 | 24 | 0 | 0.000156 |
+| `puzzle_4x4_basic` | $4 \times 4$ | `UNIQUE` | 16 | 0 | 43 | 2 | 0 | 32 | 0 | 0.000259 |
+| `puzzle_4x4_extensions` | $4 \times 4$ | `UNIQUE` | 16 | 2 | 42 | 2 | 0 | 36 | 0 | 0.000239 |
+| `puzzle_4x4_mixed` | $4 \times 4$ | `UNIQUE` | 16 | 0 | 83 | 2 | 0 | 32 | 0 | 0.000378 |
 
 > **Nhận xét đối chiếu:** Ở trạng thái cuối của lượt chơi Gameplay (khi toàn bộ $N^2$ thẻ đã được mở để thực hiện truy vấn kiểm tra tính nhất quán cuối cùng), số mệnh đề đỉnh `peak_clauses` luôn bằng đúng `full_clue_clauses` $+ N^2$ (ví dụ $17 + 9 = 26$ trên `demo_3x3_chain`, $126 + 9 = 135$ trên `puzzle_3x3_counting`, $83 + 16 = 99$ trên `puzzle_4x4_mixed`), do $KB$ công khai lúc đó chứa toàn bộ $N^2$ manh mối cộng thêm $N^2$ mệnh đề đơn từ `known_verdicts`.
 
@@ -140,7 +140,7 @@ Bảng dưới đây trích xuất từ `experiments/results/uniqueness.csv` (m�
    - **Hết thời gian (`TIMEOUT`) và lỗi vận hành (`ERROR`)**: Khi vượt ngưỡng `sat_timeout_seconds` hoặc `run_timeout_seconds`, `SolverTimeoutError` dừng lượt giải mà không làm hỏng trạng thái Engine hay mất lịch sử truy vấn trước đó.
 4. **Hạn chế hiện tại và hướng cải tiến**:
    - *Chi phí thẩm định lại toàn bảng ở Engine*: Việc `GameEngine.submit` gọi lại `classify` trên toàn bộ $U$ ô chưa mở giúp tái sử dụng trọn vẹn giao diện `PublicClassifier`, nhưng làm nhân đôi số lời gọi SAT mỗi bước. Nếu cần tối ưu cho bàn cờ lớn, Engine chỉ cần chạy tối đa 2 truy vấn SAT (`KB` và `KB \land \neg\text{lit}(\text{cell}, \text{verdict})`) cho đúng ô đang được nộp.
-   - *Mã hóa tổ hợp cho manh mối đếm*: Số mệnh đề $\binom{|R|}{k+1}$ tăng nhanh nếu vùng $R$ lớn (trên 20 ô). Trên các lưới $3 \times 3$ và $4 \times 4$, riêng vùng `NEIGHBORS` tâm bàn cờ có tối đa 8 ô ($\binom{8}{4} = 70$ mệnh đề) trong khi `EXPLICIT` có thể lớn hơn (fixture counting có vùng 9 ô). Encoder hiện từ chối một clue cần hơn một triệu clause. Ở snapshot đo trên sáu puzzle, thời gian được ghi nhận đều dưới $0.07\text{s}$.
+   - *Mã hóa tổ hợp cho manh mối đếm*: Số mệnh đề $\binom{|R|}{k+1}$ tăng nhanh nếu vùng $R$ lớn (trên 20 ô). Trên các lưới $3 \times 3$ và $4 \times 4$, riêng vùng `NEIGHBORS` tâm bàn cờ có tối đa 8 ô ($\binom{8}{4} = 70$ mệnh đề) trong khi `EXPLICIT` có thể lớn hơn (fixture counting có vùng 9 ô). Encoder hiện từ chối một clue cần hơn một triệu clause. Ở đợt đo lại trên sáu puzzle, thời gian được ghi nhận đều dưới $0.07\text{s}$.
 
 ---
 
@@ -152,7 +152,7 @@ Bảng dưới đây trích xuất từ `experiments/results/uniqueness.csv` (m�
 - [GameEngine và giao thức mở thẻ](../Source/griductive/game/engine.py)
 - [Tập 6 puzzle chuẩn và tài liệu dữ liệu](../data/puzzles/README.md)
 - [Experiment Runner và xuất CSV/Metadata](../experiments/runner.py)
-- [Snapshot kết quả trước khi đo lại provenance (`results.csv`, `run_metadata.json`, `uniqueness.csv`)](../experiments/results/results.csv)
+- [Kết quả đo lại từ source commit sạch (`results.csv`, `run_metadata.json`, `uniqueness.csv`)](../experiments/results/results.csv)
 - [Kiểm thử vùng, loader, Engine, dataset và runner](../tests/test_experiments.py)
 
 Chạy kiểm thử và tái tạo bộ kết quả thực nghiệm từ thư mục gốc repository:
@@ -170,4 +170,4 @@ Run-level timeout trước khi DPLL được gọi không phải một SAT call;
 
 Pha uniqueness không còn bỏ qua Exception: ghi ERROR/TIMEOUT rõ trong CSV offline/metadata, để trống measurements chưa biết, không giữ CSV cũ và báo CLI thất bại khi pha offline yêu cầu lỗi. Các kết quả gameplay được giữ riêng.
 
-Metadata bổ sung git_dirty và CLI có --require-clean-source để chỉ đo chính thức từ revision đã commit, sạch. Việc đo lại và cập nhật các bảng snapshot phía trên sẽ thực hiện sau khi commit code; không gán kết quả của source sửa chưa commit cho SHA cũ.
+Metadata bổ sung git_dirty và CLI có --require-clean-source để chỉ đo chính thức từ revision đã commit, sạch. Các bảng phía trên đã được đồng bộ từ CSV đo trên commit code sạch 35682b6; metadata ghi git_dirty=false. Thời gian đo là giá trị quan sát của đợt chạy này, không thay bằng runtime của lần cũ.

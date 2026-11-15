@@ -1,6 +1,6 @@
 # Thí nghiệm — Task D
 
-Phúc viết runner (`experiments/runner.py`); Quỳnh cung cấp controller/trace, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Các CSV của lần đo trước nằm tại `experiments/results/`; số đếm đã tái lập trên sáu puzzle. Metadata lần đó trỏ tới commit chưa có runner, nên bộ này cần đo lại từ commit code đã sửa trước khi chốt là kết quả chính thức. Quy ước dưới đây là hợp đồng phiên bản 1.
+Phúc viết runner (`experiments/runner.py`); Quỳnh cung cấp controller/trace, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Bộ official-v1 trong experiments/results/ đã được đo lại từ source commit sạch 35682b6bf095a6bdf9fd91e75894f2f4b767ac69, git_dirty=false. Sáu gameplay SOLVED và sáu kiểm định offline UNIQUE; kết quả và bảng báo cáo được đồng bộ từ cùng đợt chạy. Quy ước dưới đây là hợp đồng phiên bản 1.
 
 ## Cách đếm DPLL đã chốt
 
@@ -76,4 +76,4 @@ Khi yêu cầu --uniqueness-out, CSV offline luôn được ghi lại cho lần 
 
 --require-clean-source từ chối đo trước khi tạo output nếu không có Git commit hoặc working tree chưa sạch. Mặc định runner vẫn cho chạy thử trong working tree bẩn nhưng metadata.git_dirty ghi rõ trạng thái; không coi git_commit là toàn bộ phiên bản source khi git_dirty=true. Source revision được chụp trước khi ghi output của đợt chạy. Các thông tin provenance bổ sung này không đổi header results.csv hoặc schema_version=1.
 
-Bộ official-v1 cũ được giữ nguyên để đối chiếu, chưa được tự động ghi đè trong lượt sửa. Sau khi code sửa được commit, cần dùng lệnh chính thức ở trên để tạo lại CSV/metadata và đồng bộ bảng report/task-d.md.
+Bộ official-v1 đã thay thế kết quả cũ sau review: commit code sạch 35682b6, thời điểm đo 2026-11-15T23:34:10+07:00. CSV/metadata và bảng report/task-d.md được lưu trong commit kết quả riêng sau commit code. Không gán các số liệu này cho SHA d9d602d cũ chưa có runner.
