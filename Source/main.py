@@ -1,4 +1,4 @@
-"""Entry point for the Griductive project scaffold."""
+"""Launch the Griductive GUI, or check module imports without opening a window."""
 
 import argparse
 from importlib import import_module
@@ -13,7 +13,7 @@ MODULES = (
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Griductive Solver scaffold")
+    parser = argparse.ArgumentParser(description="Griductive Solver")
     parser.add_argument("--check", action="store_true", help="Check module imports only")
     args = parser.parse_args()
     if args.check:
@@ -21,8 +21,9 @@ def main() -> int:
             import_module(f"griductive.{name}")
         print(f"OK: {len(MODULES)} modules imported. Import check only; no solver/game execution.")
         return 0
-    parser.print_help()
-    print("\nGame integration pending: Encoder, DPLL, Engine and GUI are not implemented.")
+    from griductive.gui.app import launch
+
+    launch()
     return 0
 
 
