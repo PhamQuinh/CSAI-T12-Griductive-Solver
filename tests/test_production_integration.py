@@ -103,7 +103,7 @@ class ProductionIntegrationTests(unittest.TestCase):
         self.assertEqual(trace.to_dict(), before)
 
     def test_six_puzzles_and_separate_full_clue_uniqueness(self):
-        self.assertEqual(len(PUZZLES), 6)
+        self.assertGreaterEqual(len(PUZZLES), 6)
         for path in PUZZLES:
             with self.subTest(puzzle=path.name):
                 puzzle, _, engine, controller = session(puzzle=load_puzzle(path))

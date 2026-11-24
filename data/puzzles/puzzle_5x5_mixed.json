@@ -1,0 +1,445 @@
+{
+  "id": "puzzle_5x5_mixed",
+  "size": 5,
+  "cards": [
+    {
+      "character": {
+        "cell": "A1",
+        "name": "Abel",
+        "profession": "Cook"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A1",
+        "kind": "EXACTLY",
+        "k": 2,
+        "region": {
+          "kind": "EXPLICIT",
+          "cells": [
+            "A1",
+            "B1",
+            "A2"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "B1",
+        "name": "Bea",
+        "profession": "Guard"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B1",
+        "kind": "EXACTLY",
+        "k": 2,
+        "region": {
+          "kind": "NEIGHBORS",
+          "cells": [
+            "A1"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "C1",
+        "name": "Clara",
+        "profession": "Clerk"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_C1",
+        "kind": "AT_MOST",
+        "k": 0,
+        "region": {
+          "kind": "COMMON_NEIGHBORS",
+          "cells": [
+            "C1",
+            "E1"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "D1",
+        "name": "Derek",
+        "profession": "Farmer"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_D1",
+        "kind": "AT_LEAST",
+        "k": 3,
+        "region": {
+          "kind": "ROW",
+          "row": 3
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "E1",
+        "name": "Eliza",
+        "profession": "Detective"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_E1",
+        "kind": "DIFFERENT",
+        "people": [
+          "E1",
+          "E2"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "A2",
+        "name": "Franz",
+        "profession": "Doctor"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_A2",
+        "kind": "SAME",
+        "people": [
+          "B1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "B2",
+        "name": "Grant",
+        "profession": "Banker"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_B2",
+        "kind": "EXACTLY",
+        "k": 2,
+        "region": {
+          "kind": "ROW",
+          "row": 2
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "C2",
+        "name": "Hannah",
+        "profession": "Artist"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_C2",
+        "kind": "DIFFERENT",
+        "people": [
+          "A2",
+          "A3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "D2",
+        "name": "Ivy",
+        "profession": "Judge"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_D2",
+        "kind": "PARITY",
+        "odd": true,
+        "region": {
+          "kind": "ROW",
+          "row": 1
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "E2",
+        "name": "Jack",
+        "profession": "Merchant"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_E2",
+        "kind": "SAME",
+        "people": [
+          "E2",
+          "E3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "A3",
+        "name": "Karen",
+        "profession": "Tailor"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A3",
+        "kind": "PARITY",
+        "odd": false,
+        "region": {
+          "kind": "COMMON_NEIGHBORS",
+          "cells": [
+            "A2",
+            "C2"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "B3",
+        "name": "Leo",
+        "profession": "Miner"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B3",
+        "kind": "SAME",
+        "people": [
+          "A3",
+          "A4"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "C3",
+        "name": "Mia",
+        "profession": "Sailor"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_C3",
+        "kind": "PARITY",
+        "odd": false,
+        "region": {
+          "kind": "COMMON_NEIGHBORS",
+          "cells": [
+            "A3",
+            "C3"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "D3",
+        "name": "Noah",
+        "profession": "Baker"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_D3",
+        "kind": "DIFFERENT",
+        "people": [
+          "C3",
+          "C4"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "E3",
+        "name": "Olivia",
+        "profession": "Smith"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_E3",
+        "kind": "EXACTLY",
+        "k": 3,
+        "region": {
+          "kind": "ROW",
+          "row": 4
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "A4",
+        "name": "Peter",
+        "profession": "Teacher"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A4",
+        "kind": "EXACTLY",
+        "k": 2,
+        "region": {
+          "kind": "COLUMN",
+          "column": "A"
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "B4",
+        "name": "Quinn",
+        "profession": "Pilot"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B4",
+        "kind": "EXACTLY",
+        "k": 3,
+        "region": {
+          "kind": "COLUMN",
+          "column": "B"
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "C4",
+        "name": "Rose",
+        "profession": "Nurse"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_C4",
+        "kind": "PARITY",
+        "odd": false,
+        "region": {
+          "kind": "COLUMN",
+          "column": "C"
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "D4",
+        "name": "Sam",
+        "profession": "Driver"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_D4",
+        "kind": "EXACTLY",
+        "k": 2,
+        "region": {
+          "kind": "COLUMN",
+          "column": "D"
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "E4",
+        "name": "Tara",
+        "profession": "Builder"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_E4",
+        "kind": "PARITY",
+        "odd": false,
+        "region": {
+          "kind": "COLUMN",
+          "column": "E"
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "A5",
+        "name": "Uma",
+        "profession": "Chemist"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_A5",
+        "kind": "EXACTLY",
+        "k": 1,
+        "region": {
+          "kind": "NEIGHBORS",
+          "cells": [
+            "A5"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "B5",
+        "name": "Victor",
+        "profession": "Librarian"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_B5",
+        "kind": "PARITY",
+        "odd": false,
+        "region": {
+          "kind": "ROW",
+          "row": 5
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "C5",
+        "name": "Wendy",
+        "profession": "Florist"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_C5",
+        "kind": "EXACTLY",
+        "k": 2,
+        "region": {
+          "kind": "NEIGHBORS",
+          "cells": [
+            "E5"
+          ]
+        }
+      }
+    },
+    {
+      "character": {
+        "cell": "D5",
+        "name": "Xander",
+        "profession": "Mechanic"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_D5",
+        "kind": "SAME",
+        "people": [
+          "D5",
+          "A1"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "E5",
+        "name": "Yara",
+        "profession": "Architect"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_E5",
+        "kind": "FACT",
+        "people": [
+          "A1"
+        ],
+        "status": "INNOCENT"
+      }
+    }
+  ],
+  "initially_revealed": [
+    "A1"
+  ]
+}

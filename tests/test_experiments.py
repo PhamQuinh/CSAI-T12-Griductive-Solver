@@ -82,6 +82,32 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.assertEqual(row.deduction_steps, 8)
         self.assertEqual(row.sat_calls, 161)
 
+    def test_5x5_chain_puzzle_metrics_and_uniqueness(self):
+        puzzle = load_puzzle(PUZZLES_DIR / "puzzle_5x5_chain.json")
+        result = run_single_puzzle(
+            puzzle, configuration="default", sat_timeout_seconds=5.0
+        )
+        row = result.row
+
+        self.assertIsNone(result.error)
+        self.assertEqual(row.outcome, "SOLVED")
+        self.assertEqual(row.size, 5)
+        self.assertEqual(row.primary_variables, 25)
+        self.assertEqual(row.peak_auxiliary_variables, 0)
+        self.assertEqual(row.initial_clauses, 3)
+        self.assertEqual(row.peak_clauses, 74)
+        self.assertEqual(row.deduction_steps, 24)
+        self.assertEqual(row.sat_calls, 1249)
+        self.assertEqual(row.decisions, 0)
+        self.assertEqual(row.backtracks, 0)
+
+        u_row = measure_uniqueness(puzzle, sat_timeout_seconds=5.0)
+        self.assertEqual(u_row.status, "UNIQUE")
+        self.assertEqual(u_row.primary_variables, 25)
+        self.assertEqual(u_row.auxiliary_variables, 0)
+        self.assertEqual(u_row.full_clue_clauses, 49)
+        self.assertEqual(u_row.sat_calls, 2)
+
     def test_per_call_timeout_counts_partial_stats_once(self):
         puzzle = load_puzzle(DEMO_PATH)
         call_count = 0
@@ -435,6 +461,8 @@ class ExperimentRunnerTests(unittest.TestCase):
             trace_dir = Path(tmp) / "traces"
             uniqueness_csv = out_dir / "uniqueness.csv"
             puzzles = sorted(PUZZLES_DIR.glob("*.json"))
+            expected_count = len(puzzles)
+            self.assertGreaterEqual(expected_count, 7)
 
             results, metadata = run_experiment_suite(
                 puzzles,
@@ -446,7 +474,7 @@ class ExperimentRunnerTests(unittest.TestCase):
                 uniqueness_csv_path=uniqueness_csv,
             )
 
-            self.assertEqual(len(results), 6)
+            self.assertEqual(len(results), expected_count)
             self.assertEqual(metadata.schema_version, 1)
             self.assertEqual(metadata.run_id, "test-suite-v1")
             self.assertEqual(metadata.configuration, "standard")
@@ -467,7 +495,7 @@ class ExperimentRunnerTests(unittest.TestCase):
                 reader = csv.DictReader(handle)
                 self.assertEqual(tuple(reader.fieldnames or ()), CSV_FIELDNAMES)
                 rows = list(reader)
-            self.assertEqual(len(rows), 6)
+            self.assertEqual(len(rows), expected_count)
             self.assertTrue(all(r["outcome"] == "SOLVED" for r in rows))
 
             with uniqueness_csv.open("r", encoding="utf-8", newline="") as handle:
@@ -476,13 +504,14 @@ class ExperimentRunnerTests(unittest.TestCase):
                     tuple(u_reader.fieldnames or ()), UNIQUENESS_CSV_FIELDNAMES
                 )
                 u_rows = list(u_reader)
-            self.assertEqual(len(u_rows), 6)
+            self.assertEqual(len(u_rows), expected_count)
             self.assertTrue(all(r["status"] == "UNIQUE" for r in u_rows))
 
             meta_json = json.loads(meta_path.read_text(encoding="utf-8"))
             self.assertEqual(meta_json["schema_version"], 1)
             self.assertEqual(meta_json["run_id"], "test-suite-v1")
-            self.assertEqual(len(meta_json["puzzle_ids"]), 6)
+            self.assertEqual(len(meta_json["puzzle_ids"]), expected_count)
+            self.assertIn("puzzle_5x5_chain", meta_json["puzzle_ids"])
 
     def test_real_dpll_timeout_with_patched_clock(self):
         puzzle = load_puzzle(DEMO_PATH)
