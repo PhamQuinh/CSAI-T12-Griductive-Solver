@@ -136,18 +136,25 @@ Nếu khai triển trực tiếp không dùng biến phụ, công thức XOR c�
 
 ---
 
-## 4. Thống kê Biến và Mệnh đề CNF trên Tập Dữ liệu Chuẩn của Nhóm
+## 4. Thống kê Biến và Mệnh đề CNF trên Tập Dữ liệu của Nhóm
 
-Bảng dưới đây thống kê số biến chính (`primary_count`), số biến phụ (`auxiliary_count`) và số mệnh đề (`clauses`) được sinh tự động bởi `encode_public_state` (ở trạng thái khởi đầu) và `encode_clues` (trên toàn bộ tập manh mối) đối với 6 puzzle chuẩn trong `data/puzzles/`:
+Bảng dưới đây thống kê số biến chính (`primary_count`), số biến phụ (`auxiliary_count`) và số mệnh đề (`clauses`) được sinh tự động bởi `encode_public_state` (ở trạng thái khởi đầu `initial_clauses` và đỉnh `peak_clauses`) cùng `encode_clues` (trên toàn bộ tập manh mối `full_clue_clauses`) đối với các màn chơi $3 \times 3$, $4 \times 4$ và $5 \times 5$:
 
-| Puzzle ID | Kích thước | Biến chính ($N^2$) | Clauses ban đầu (`initial_clauses`) | Biến phụ toàn màn (`full_clue_aux`) | Clauses toàn màn (`full_clue_clauses`) |
-| --- | --- | --- | --- | --- | --- |
-| `demo_3x3_chain` | $3 \times 3$ | 9 | 3 | 0 | 17 |
-| `puzzle_3x3_counting` | $3 \times 3$ | 9 | 4 | 0 | 126 |
-| `puzzle_3x3_extensions` | $3 \times 3$ | 9 | 2 | 3 | 28 |
-| `puzzle_4x4_basic` | $4 \times 4$ | 16 | 3 | 0 | 43 |
-| `puzzle_4x4_mixed` | $4 \times 4$ | 16 | 4 | 0 | 83 |
-| `puzzle_4x4_extensions` | $4 \times 4$ | 16 | 3 | 2 | 42 |
+| Puzzle ID | Kích thước | Vai trò trong bộ nộp | Biến chính ($N^2$) | Biến phụ (`full_clue_aux`) | Clauses ban đầu (`initial_clauses`) | Clauses toàn màn (`full_clue_clauses`) | Clauses đỉnh (`peak_clauses`) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `demo_3x3_chain` | $3 \times 3$ | Bộ nộp 2–2–2 | 9 | 0 | 3 | 17 | 26 |
+| `puzzle_3x3_counting` | $3 \times 3$ | Bộ nộp 2–2–2 | 9 | 0 | 4 | 126 | 135 |
+| `puzzle_3x3_extensions` | $3 \times 3$ | Kiểm thử nội bộ | 9 | 3 | 2 | 28 | 37 |
+| `puzzle_4x4_basic` | $4 \times 4$ | Kiểm thử nội bộ | 16 | 0 | 3 | 43 | 59 |
+| `puzzle_4x4_mixed` | $4 \times 4$ | Bộ nộp 2–2–2 | 16 | 0 | 4 | 83 | 99 |
+| `puzzle_4x4_extensions` | $4 \times 4$ | Bộ nộp 2–2–2 | 16 | 2 | 3 | 42 | 58 |
+| `puzzle_5x5_chain` | $5 \times 5$ | Bộ nộp 2–2–2 | 25 | 0 | 3 | 49 | 74 |
+| `puzzle_5x5_mixed` | $5 \times 5$ | Bộ nộp 2–2–2 | 25 | 14 | 5 | 186 | 211 |
+
+Trên bàn cờ $5 \times 5$ (`puzzle_5x5_mixed`):
+- Các manh mối đếm `EXACTLY(k=2)` hoặc `EXACTLY(k=3)` trên một hàng hoặc một cột ($n = 5$ ô) sinh $\binom{5}{4} + \binom{5}{3} = 5 + 10 = 15$ mệnh đề; `AT_LEAST(k=3)` trên hàng 5 ô sinh $\binom{5}{3} = 10$ mệnh đề.
+- Mỗi manh mối `PARITY` trên một hàng hoặc một cột ($n = 5$ ô) cấp phát $n - 2 = 3$ biến phụ Tseitin và sinh $4(5 - 2) + 2 = 14$ mệnh đề; mỗi manh mối `PARITY` trên vùng `COMMON_NEIGHBORS` gồm $n = 3$ ô (ví dụ giao hàng xóm của `A2` và `C2` là `B1, B2, B3`) cấp phát $3 - 2 = 1$ biến phụ và sinh $4(3 - 2) + 2 = 6$ mệnh đề. Tổng cộng 4 manh mối `PARITY` hàng/cột và 2 manh mối `PARITY` giao hàng xóm trên `puzzle_5x5_mixed` sử dụng $4 \times 3 + 2 \times 1 = 14$ biến phụ (IDs `26..39`), hoàn toàn tách biệt với 25 biến chính (`1..25`).
+- Ở bước cuối của lượt giải khi cả $N^2$ thẻ đều đã mở, cơ sở tri thức công khai chứa toàn bộ manh mối cộng thêm $N^2$ mệnh đề đơn từ `known_verdicts`, nên luôn thỏa mãn bất biến $\text{peak\_clauses} = \text{full\_clue\_clauses} + N^2$ (ví dụ $186 + 25 = 211$ trên `puzzle_5x5_mixed`).
 
 ---
 
