@@ -1,0 +1,6 @@
+demo_3x3_chain.json
+puzzle_3x3_counting.json
+puzzle_4x4_extensions.json
+puzzle_4x4_mixed.json
+puzzle_5x5_chain.json
+puzzle_5x5_mixed.json

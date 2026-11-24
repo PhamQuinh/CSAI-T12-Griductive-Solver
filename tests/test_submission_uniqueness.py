@@ -1,22 +1,30 @@
-"""Independent SAT-based uniqueness check of the submission puzzles (Task B).
+"""Independent SAT-based verification of the six submission puzzles (Task B).
 
-For every puzzle listed in data/puzzles/submission.txt (one JSON file name per
-line; blank lines and lines starting with # are ignored) this verifies, using
-the FULL clue set and never the hidden labels as constraints:
+data/puzzles/submission.txt lists the submission set: one JSON file name per
+line (blank lines and lines starting with # are ignored). Two tests:
 
-  1. the stored solution satisfies every clue (direct semantics, no CNF);
-  2. the encoded CNF accepts the stored solution;
-  3. flipping any single character makes the CNF unsatisfiable;
-  4. check_uniqueness_detailed reports UNIQUE (blocking clause over primary
-     variables only), and the first model equals the stored solution.
+  1. the list is exactly six distinct puzzles (six entries, every file exists,
+     no repeated file name, no repeated puzzle id) with two puzzles of each
+     size 3x3, 4x4 and 5x5;
+  2. every listed puzzle is verified using the FULL clue set as constraints:
+       a. the stored solution satisfies every clue (direct semantics, no CNF);
+       b. the encoded CNF accepts the stored solution;
+       c. flipping any single character makes the CNF unsatisfiable;
+       d. check_uniqueness_detailed reports UNIQUE (the first model is blocked
+          over the PRIMARY variables only, then the CNF is solved again), and
+          the first model equals the stored solution.
+     The stored solution is only compared against (a, b, c, d) and never used
+     as a constraint when proving uniqueness. Check c is a necessary extra
+     check; check d is the proof.
 
-Check 3 is necessary but not sufficient for uniqueness; check 4 is the proof.
-The submission set must contain two puzzles of each size 3x3, 4x4 and 5x5.
+A missing list or a missing puzzle file is an error, never a skip.
 
-Run as tests:    python -m pytest tests/test_submission_uniqueness.py -v
+Run as tests:    python -m unittest discover -s tests -p "test_submission_uniqueness.py" -v
 Print a table:   python tests/test_submission_uniqueness.py [puzzle.json ...]
                  (set PYTHONPATH=Source when running it as a script)
+To try another list without editing files, set SUBMISSION_LIST to its path.
 """
+import os
 import sys
 import unittest
 from collections import Counter
@@ -32,21 +40,26 @@ from griductive.sat.dpll import solve
 
 ROOT = Path(__file__).resolve().parents[1]
 PUZZLE_DIR = ROOT / "data" / "puzzles"
-SUBMISSION_LIST = PUZZLE_DIR / "submission.txt"
+SUBMISSION_LIST = Path(os.environ.get("SUBMISSION_LIST", PUZZLE_DIR / "submission.txt"))
 SAT_TIMEOUT_SECONDS = 30.0  # offline verification; official gameplay runs use 5 s
 
 
-def read_submission_list(list_path: Path = SUBMISSION_LIST) -> list[Path]:
-    paths = []
-    for line in list_path.read_text(encoding="utf-8").splitlines():
+def read_submission_names(list_path: Path = SUBMISSION_LIST) -> list[str]:
+    """File names exactly as listed (no de-duplication). Raises if the list is missing."""
+    names = []
+    for line in list_path.read_text(encoding="utf-8-sig").splitlines():
         name = line.strip()
         if name and not name.startswith("#"):
-            paths.append(PUZZLE_DIR / name)
-    return paths
+            names.append(name)
+    return names
+
+
+def read_submission_list(list_path: Path = SUBMISSION_LIST) -> list[Path]:
+    return [PUZZLE_DIR / name for name in read_submission_names(list_path)]
 
 
 def verify_puzzle(path: Path, timeout_seconds: float = SAT_TIMEOUT_SECONDS) -> dict:
-    """Run all four checks on one puzzle and return the findings (no assertions)."""
+    """Run checks a-d on one puzzle and return the findings (no assertions)."""
     puzzle = load_puzzle(path)
     size = puzzle.size
     solution = {c.character.cell: c.hidden_status is Verdict.CRIMINAL for c in puzzle.cards}
@@ -89,11 +102,20 @@ def verify_puzzle(path: Path, timeout_seconds: float = SAT_TIMEOUT_SECONDS) -> d
     }
 
 
-@unittest.skipUnless(SUBMISSION_LIST.exists(), "data/puzzles/submission.txt does not exist yet")
 class SubmissionUniquenessTests(unittest.TestCase):
-    def test_submission_set_has_two_puzzles_per_size(self):
-        sizes = Counter(load_puzzle(p).size for p in read_submission_list())
-        self.assertEqual(dict(sizes), {3: 2, 4: 2, 5: 2})
+    def test_submission_list_is_exactly_the_six_distinct_puzzles(self):
+        names = read_submission_names()
+        self.assertEqual(len(names), 6, f"the list must name exactly six puzzles: {names}")
+        lowered = [name.lower() for name in names]
+        self.assertEqual(len(set(lowered)), len(lowered), f"a puzzle file is listed twice: {names}")
+        for name in names:
+            self.assertEqual(Path(name).name, name, f"use bare file names, not paths: {name}")
+            self.assertTrue((PUZZLE_DIR / name).is_file(), f"{name} does not exist in data/puzzles")
+        puzzles = [load_puzzle(PUZZLE_DIR / name) for name in names]
+        ids = [puzzle.id for puzzle in puzzles]
+        self.assertEqual(len(set(ids)), len(ids), f"two files share a puzzle id: {ids}")
+        sizes = Counter(puzzle.size for puzzle in puzzles)
+        self.assertEqual(dict(sizes), {3: 2, 4: 2, 5: 2}, f"need two puzzles per size, got {dict(sizes)}")
 
     def test_every_submission_puzzle_is_unique_and_matches_stored_solution(self):
         for path in read_submission_list():
