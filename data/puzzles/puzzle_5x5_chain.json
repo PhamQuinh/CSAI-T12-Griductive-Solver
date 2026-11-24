@@ -1,0 +1,409 @@
+{
+  "id": "puzzle_5x5_chain",
+  "size": 5,
+  "cards": [
+    {
+      "character": {
+        "cell": "A1",
+        "name": "Abel",
+        "profession": "Cook"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A1",
+        "kind": "DIFFERENT",
+        "people": [
+          "A1",
+          "B1"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "B1",
+        "name": "Bea",
+        "profession": "Guard"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B1",
+        "kind": "SAME",
+        "people": [
+          "B1",
+          "D1"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "C1",
+        "name": "Clara",
+        "profession": "Clerk"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_C1",
+        "kind": "SAME",
+        "people": [
+          "C1",
+          "E1"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "D1",
+        "name": "Derek",
+        "profession": "Farmer"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_D1",
+        "kind": "DIFFERENT",
+        "people": [
+          "D1",
+          "C1"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "E1",
+        "name": "Eliza",
+        "profession": "Detective"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_E1",
+        "kind": "DIFFERENT",
+        "people": [
+          "E1",
+          "E2"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "A2",
+        "name": "Franz",
+        "profession": "Doctor"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A2",
+        "kind": "SAME",
+        "people": [
+          "A2",
+          "B2"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "B2",
+        "name": "Grant",
+        "profession": "Banker"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_B2",
+        "kind": "DIFFERENT",
+        "people": [
+          "B2",
+          "D2"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "C2",
+        "name": "Hannah",
+        "profession": "Artist"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_C2",
+        "kind": "DIFFERENT",
+        "people": [
+          "C2",
+          "A2"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "D2",
+        "name": "Ivy",
+        "profession": "Judge"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_D2",
+        "kind": "SAME",
+        "people": [
+          "D2",
+          "D3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "E2",
+        "name": "Jack",
+        "profession": "Merchant"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_E2",
+        "kind": "SAME",
+        "people": [
+          "E2",
+          "C2"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "A3",
+        "name": "Karen",
+        "profession": "Tailor"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_A3",
+        "kind": "DIFFERENT",
+        "people": [
+          "A3",
+          "C3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "B3",
+        "name": "Leo",
+        "profession": "Miner"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_B3",
+        "kind": "SAME",
+        "people": [
+          "B3",
+          "A3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "C3",
+        "name": "Mia",
+        "profession": "Sailor"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_C3",
+        "kind": "SAME",
+        "people": [
+          "C3",
+          "E3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "D3",
+        "name": "Noah",
+        "profession": "Baker"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_D3",
+        "kind": "DIFFERENT",
+        "people": [
+          "D3",
+          "B3"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "E3",
+        "name": "Olivia",
+        "profession": "Smith"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_E3",
+        "kind": "DIFFERENT",
+        "people": [
+          "E3",
+          "E4"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "A4",
+        "name": "Peter",
+        "profession": "Teacher"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_A4",
+        "kind": "SAME",
+        "people": [
+          "A4",
+          "B4"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "B4",
+        "name": "Quinn",
+        "profession": "Pilot"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B4",
+        "kind": "DIFFERENT",
+        "people": [
+          "B4",
+          "D4"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "C4",
+        "name": "Rosa",
+        "profession": "Nurse"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_C4",
+        "kind": "DIFFERENT",
+        "people": [
+          "C4",
+          "A4"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "D4",
+        "name": "Sam",
+        "profession": "Driver"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_D4",
+        "kind": "SAME",
+        "people": [
+          "D4",
+          "D5"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "E4",
+        "name": "Tina",
+        "profession": "Writer"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_E4",
+        "kind": "SAME",
+        "people": [
+          "E4",
+          "C4"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "A5",
+        "name": "Uma",
+        "profession": "Chef"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_A5",
+        "kind": "DIFFERENT",
+        "people": [
+          "A5",
+          "C5"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "B5",
+        "name": "Victor",
+        "profession": "Lawyer"
+      },
+      "hidden_status": "CRIMINAL",
+      "hidden_clue": {
+        "id": "clue_B5",
+        "kind": "SAME",
+        "people": [
+          "B5",
+          "A5"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "C5",
+        "name": "Wendy",
+        "profession": "Florist"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_C5",
+        "kind": "SAME",
+        "people": [
+          "C5",
+          "E5"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "D5",
+        "name": "Xavier",
+        "profession": "Barber"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_D5",
+        "kind": "DIFFERENT",
+        "people": [
+          "D5",
+          "B5"
+        ]
+      }
+    },
+    {
+      "character": {
+        "cell": "E5",
+        "name": "Yara",
+        "profession": "Painter"
+      },
+      "hidden_status": "INNOCENT",
+      "hidden_clue": {
+        "id": "clue_E5",
+        "kind": "FACT",
+        "people": [
+          "A1"
+        ],
+        "status": "INNOCENT"
+      }
+    }
+  ],
+  "initially_revealed": [
+    "A1"
+  ]
+}

@@ -5,17 +5,22 @@ Layer 2: Uniqueness of full clue set (exactly one model across all 2^(N^2) assig
 Layer 3: Sequential solvability from initially_revealed (every step has a forced deduction).
 """
 
+from collections import Counter
 import itertools
 import unittest
 from pathlib import Path
 
-from griductive.agent.solver import Classification
-from griductive.agent.trace import QueryCaller, QueryOutcome, SatQuery
-from griductive.core.models import PublicState, Verdict
+from griductive.agent.solver import Classification, LogicAgent
+from griductive.agent.trace import QueryCaller, QueryOutcome, RunOutcome, SatQuery
+from griductive.application.controller import GameController
+from griductive.core.models import ClueType, PublicState, Verdict
+from griductive.core.variables import cell_to_variable
 from griductive.game.engine import GameEngine
 from griductive.game.loader import load_puzzle
 from griductive.game.models import SubmissionStatus
+from griductive.logic.encoder import encode_clues
 from griductive.logic.semantics import evaluate_clue
+from griductive.logic.uniqueness import Uniqueness, check_uniqueness_detailed
 from griductive.sat.dpll import SolverStats
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +33,9 @@ PUZZLE_FILES = (
     "puzzle_4x4_basic.json",
     "puzzle_4x4_mixed.json",
     "puzzle_4x4_extensions.json",
+)
+LARGE_PUZZLE_FILES = tuple(
+    path.name for path in sorted(PUZZLES_DIR.glob("puzzle_5x5_*.json"))
 )
 
 
@@ -208,6 +216,108 @@ class DatasetVerificationTests(unittest.TestCase):
                 restarted_state = engine.public_state()
                 self.assertEqual(
                     len(restarted_state.known_verdicts),
+                    len(puzzle.initially_revealed),
+                )
+
+
+class LargeDatasetSatVerificationTests(unittest.TestCase):
+    """Verify 5x5 puzzles using SAT/DPLL rather than 2^(N^2) brute-force enumeration."""
+
+    def test_layer_1_5x5_schema_and_clue_truth(self):
+        self.assertIn("puzzle_5x5_chain.json", LARGE_PUZZLE_FILES)
+        for filename in LARGE_PUZZLE_FILES:
+            with self.subTest(puzzle=filename):
+                puzzle = load_puzzle(PUZZLES_DIR / filename)
+                self.assertEqual(puzzle.size, 5)
+                self.assertEqual(len(puzzle.cards), 25)
+                self.assertEqual(len(puzzle.initially_revealed), 1)
+
+                names = [card.character.name for card in puzzle.cards]
+                self.assertEqual(len(set(names)), 25)
+                self.assertEqual(names, sorted(names))
+
+                solution = {
+                    card.character.cell: (card.hidden_status is Verdict.CRIMINAL)
+                    for card in puzzle.cards
+                }
+                for card in puzzle.cards:
+                    self.assertTrue(
+                        evaluate_clue(card.hidden_clue, solution, puzzle.size),
+                        f"Clue {card.hidden_clue.id} false in {filename}",
+                    )
+
+    def test_5x5_chain_uses_same_different_and_nonredundant_fact_anchor(self):
+        puzzle = load_puzzle(PUZZLES_DIR / "puzzle_5x5_chain.json")
+        counts = Counter(card.hidden_clue.kind for card in puzzle.cards)
+        self.assertEqual(
+            dict(counts),
+            {ClueType.SAME: 12, ClueType.DIFFERENT: 12, ClueType.FACT: 1},
+        )
+        without_fact = tuple(
+            card.hidden_clue
+            for card in puzzle.cards
+            if card.hidden_clue.kind is not ClueType.FACT
+        )
+        report = check_uniqueness_detailed(
+            encode_clues(without_fact, puzzle.size), timeout_seconds=5.0
+        )
+        self.assertIs(report.status, Uniqueness.MULTIPLE)
+
+    def test_layer_2_5x5_full_clue_uniqueness_via_sat(self):
+        self.assertIn("puzzle_5x5_chain.json", LARGE_PUZZLE_FILES)
+        for filename in LARGE_PUZZLE_FILES:
+            with self.subTest(puzzle=filename):
+                puzzle = load_puzzle(PUZZLES_DIR / filename)
+                clues = tuple(card.hidden_clue for card in puzzle.cards)
+                full_cnf = encode_clues(clues, puzzle.size)
+                report = check_uniqueness_detailed(full_cnf, timeout_seconds=5.0)
+
+                self.assertIs(report.status, Uniqueness.UNIQUE)
+                self.assertTrue(report.first.satisfiable)
+                self.assertIsNotNone(report.first.assignment)
+
+                expected_primary = {
+                    cell_to_variable(card.character.cell, puzzle.size): (
+                        card.hidden_status is Verdict.CRIMINAL
+                    )
+                    for card in puzzle.cards
+                }
+                actual_primary = {
+                    var: report.first.assignment[var]
+                    for var in range(1, puzzle.size * puzzle.size + 1)
+                }
+                self.assertEqual(actual_primary, expected_primary)
+                self.assertIsNotNone(report.second)
+                self.assertFalse(report.second.satisfiable)
+
+    def test_layer_3_5x5_sequential_solvability_via_sat(self):
+        self.assertIn("puzzle_5x5_chain.json", LARGE_PUZZLE_FILES)
+        for filename in LARGE_PUZZLE_FILES:
+            with self.subTest(puzzle=filename):
+                puzzle = load_puzzle(PUZZLES_DIR / filename)
+                agent = LogicAgent(sat_timeout_seconds=5.0)
+                engine = GameEngine(puzzle, classify_public=agent.classify)
+                controller = GameController(engine, agent, puzzle_id=puzzle.id)
+
+                list(controller.iter_solve())
+
+                self.assertIs(controller.trace.outcome, RunOutcome.SOLVED)
+                self.assertEqual(len(controller.trace.steps), 24)
+                final_state = engine.public_state()
+                self.assertEqual(len(final_state.revealed_clues), 25)
+                expected_verdicts = {
+                    card.character.cell: card.hidden_status for card in puzzle.cards
+                }
+                self.assertEqual(dict(final_state.known_verdicts), expected_verdicts)
+
+                engine.restart()
+                restarted_state = engine.public_state()
+                self.assertEqual(
+                    tuple(cell for cell, _ in restarted_state.known_verdicts),
+                    puzzle.initially_revealed,
+                )
+                self.assertEqual(
+                    len(restarted_state.revealed_clues),
                     len(puzzle.initially_revealed),
                 )
 

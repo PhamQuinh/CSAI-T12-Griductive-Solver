@@ -61,3 +61,8 @@ Toàn bộ 6 puzzle dưới đây đã vượt qua pipeline kiểm định 3 l�
 5. **`puzzle_4x4_mixed.json` (4×4):** Bàn cờ 16 ô phối hợp các manh mối đếm (`EXACTLY`, `AT_LEAST`, `AT_MOST`) và vùng lân cận `NEIGHBORS`.
 6. **`puzzle_4x4_extensions.json` (4×4):** Bàn cờ 16 ô bao phủ đầy đủ toàn bộ 6 loại manh mối cơ bản cùng 2 phần mở rộng `PARITY` và `COMMON_NEIGHBORS`.
 
+## Bổ sung 5×5 (Mốc 1)
+
+7. **`puzzle_5x5_chain.json` (5×5):** Bàn cờ 25 ô, mở đầu duy nhất thẻ `A1` (`INNOCENT`), giải tuần tự 24 bước liên hoàn qua 12 clue `SAME`, 12 clue `DIFFERENT` và 1 clue `FACT` neo nghiệm tại `E5`. Vì không gian $2^{25}$ không phù hợp duyệt vét cạn, màn 5×5 được kiểm định 3 lớp bằng SAT (`encode_clues`, `check_uniqueness_detailed`, và vòng giải `LogicAgent`/`GameEngine`/`GameController`) trong `tests/test_dataset_verification.py`.
+
+Màn `puzzle_5x5_mixed.json` (đang chờ Triệu bàn giao) và file danh sách 6 màn bộ nộp `data/puzzles/submission.txt` (2×3×3, 2×4×4, 2×5×5) sẽ được chốt ở Mốc 2 sau khi rà soát chung. Các màn cũ còn lại (`puzzle_3x3_extensions.json`, `puzzle_4x4_basic.json`) vẫn được giữ trong thư mục này cho kiểm thử nội bộ.
