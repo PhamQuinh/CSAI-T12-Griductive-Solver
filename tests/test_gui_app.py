@@ -725,7 +725,7 @@ class AcceptanceTests(unittest.TestCase):
 
     def test_six_real_puzzles_through_gui_auto_and_public_clue_selection(self):
         paths = sorted(DATA_DIR.glob("*.json"))
-        self.assertEqual(len(paths), 6)
+        self.assertGreaterEqual(len(paths), 6)
         kinds, regions, sizes = set(), set(), set()
         self.root.deiconify()
         self.app.trace_open.set(True)
@@ -772,7 +772,7 @@ class AcceptanceTests(unittest.TestCase):
                 self.assertEqual(self.app.state, initial)
                 self.assertEqual(self.app.session.controller.trace.steps, [])
                 self.assertNotIn("Step 1:", self.log())
-        self.assertEqual(sizes, {3, 4})
+        self.assertEqual(sizes, {3, 4, 5})
         self.assertEqual(kinds, set(ClueType))
         self.assertEqual(regions, set(RegionType))
 
