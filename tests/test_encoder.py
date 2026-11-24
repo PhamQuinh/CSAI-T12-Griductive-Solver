@@ -330,6 +330,25 @@ class EncoderIntegrationAndValidationTests(unittest.TestCase):
         cnf = encode_clues((Clue("ok", ClueType.AT_MOST, region=big, k=0),), 5)
         self.assertEqual(len(cnf.clauses), 25)
 
+    def test_5x5_counting_and_parity_encoding_counts_and_aux_separation(self):
+        c_row = Clue("c_row", ClueType.EXACTLY, region=Region(RegionType.ROW, row=2), k=2)
+        c_par_col = Clue("c_par_col", ClueType.PARITY, region=Region(RegionType.COLUMN, column="C"), odd=False)
+        c_par_cn = Clue(
+            "c_par_cn",
+            ClueType.PARITY,
+            region=Region(RegionType.COMMON_NEIGHBORS, cells=("A2", "C2")),
+            odd=False,
+        )
+        cnf = encode_clues((c_row, c_par_col, c_par_cn), 5, known_verdicts=(("A1", Verdict.INNOCENT),))
+        # primary_count = 25; aux = 3 (for 5-cell column parity) + 1 (for 3-cell common neighbors parity) = 4
+        # clauses = 1 (known verdict) + 15 (C(5,4)+C(5,3)) + 14 (4*3+2) + 6 (4*1+2) = 36
+        self.assertEqual(cnf.primary_count, 25)
+        self.assertEqual(cnf.auxiliary_count, 4)
+        self.assertEqual(cnf.variable_count, 29)
+        self.assertEqual(len(cnf.clauses), 36)
+        used_vars = {abs(lit) for clause in cnf.clauses for lit in clause}
+        self.assertTrue({26, 27, 28, 29}.issubset(used_vars))
+
 
 if __name__ == "__main__":
     unittest.main()
