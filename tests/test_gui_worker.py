@@ -147,15 +147,15 @@ class GuiWorkerTests(unittest.TestCase):
                 self.app.feedback.set("Current generation feedback")
                 self.app.select_cell("C2")
                 self.app.select_clue("clue_A1")
-                before = (self.app.state, self.app.selected_cell, self.app.highlighted_cells,
-                          self.app.clue_text.get(), self.app.progress.get())
+                before = (self.app.state, self.app.selected_cell, self.app.selected_clue,
+                          self.app.highlighted_cells, self.app.summary.get())
                 release.set()
                 self.pump_until(lambda: not self.app.busy)
                 self.assertEqual(values, [])
                 self.assertEqual(errors, [])
                 self.assertEqual(self.app.feedback.get(), "Current generation feedback")
-                self.assertEqual(before, (self.app.state, self.app.selected_cell, self.app.highlighted_cells,
-                                         self.app.clue_text.get(), self.app.progress.get()))
+                self.assertEqual(before, (self.app.state, self.app.selected_cell, self.app.selected_clue,
+                                         self.app.highlighted_cells, self.app.summary.get()))
                 self.assertTrue(self.app.load("puzzle_4x4_basic.json"))
 
     def test_generation_load_failure_restart_trace_and_iterator_retirement(self):

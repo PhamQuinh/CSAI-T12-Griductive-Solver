@@ -26,7 +26,8 @@ from griductive.gui.app import DATA_DIR, GriductiveApp, load_error_reason
 from griductive.gui.board_view import BoardView
 from griductive.gui.presentation import format_clue
 from griductive.gui.session import create_session
-from griductive.gui.trace_view import format_trace
+from griductive.gui.theme import DARK, LIGHT
+from griductive.game.models import SubmissionStatus
 from griductive.sat.dpll import SolverStats
 
 
@@ -64,9 +65,7 @@ class GuiAppTests(unittest.TestCase):
     def test_initial_view_contains_only_public_cards_and_clues(self):
         app = self.app
         self.assertEqual(len(app.card_buttons), 9)
-        self.assertEqual(app.clue_list.get_children(), ("0",))
-        self.assertIn("clue_A1", app.clue_list.item("0", "values")[0])
-        self.assertNotIn("clue_B1", app.clue_list.item("0", "values")[0])
+        self.assertEqual(tuple(clue.id for clue in app.state.revealed_clues), ("clue_A1",))
         self.assertIn("UNKNOWN", app.card_buttons["B1"].cget("text"))
         self.assertIn("INNOCENT", app.card_buttons["A1"].cget("text"))
         self.assertEqual([button.cget("text") for button in app.manual_buttons], ["Criminal", "Innocent"])
@@ -80,17 +79,86 @@ class GuiAppTests(unittest.TestCase):
         self.assertEqual(app.session.engine.public_state(), before)
         self.assertEqual(app.session.controller.trace.steps, [])
 
+    def test_dark_mode_recolors_live_board_trace_and_clue_without_game_changes(self):
+        app = self.app
+        app.select_clue("clue_A1")
+        before = (app.session.engine.public_state(),
+                  app.session.controller.trace.to_dict(),
+                  app.selected_cell, app.selected_clue, app.flipped_cell)
+        app.theme_button.invoke()
+        self.assertTrue(app.dark_mode.get())
+        self.assertEqual(app.root.cget("bg"), DARK.app_bg)
+        self.assertEqual(app.card_buttons["B1"].cget("bg"), DARK.card_reference)
+        self.assertEqual(app.card_frames["A1"].cget("highlightbackground"),
+                         DARK.selected_outline)
+        self.assertEqual(app.card_buttons["C3"].cget("bg"), DARK.card_unknown)
+        self.assertEqual(app.card_buttons["A1"].clue_sentence.cget("fg"), DARK.text)
+        self.assertEqual(app.trace_text.cget("bg"), DARK.log_bg)
+        app.read_full_clue("clue_A1")
+        self.assertEqual(app._clue_detail.cget("bg"), DARK.log_bg)
+        app.theme_button.invoke()
+        self.assertFalse(app.dark_mode.get())
+        self.assertEqual(app.card_buttons["B1"].cget("bg"), LIGHT.card_reference)
+        self.assertEqual(app.trace_text.cget("bg"), LIGHT.log_bg)
+        self.assertEqual(app._clue_detail.cget("bg"), LIGHT.log_bg)
+        self.assertEqual((app.session.engine.public_state(),
+                          app.session.controller.trace.to_dict(),
+                          app.selected_cell, app.selected_clue, app.flipped_cell), before)
+
+    def test_dark_mode_survives_new_puzzle_and_colors_verdict_popup(self):
+        app = self.app
+        app.theme_button.invoke()
+        self.assertTrue(app.load("puzzle_4x4_basic.json"))
+        self.assertEqual(len(app.card_buttons), 16)
+        self.assertEqual(app.card_buttons["D4"].cget("bg"), DARK.card_unknown)
+        app._show_verdict_popup(SubmissionStatus.NOT_PROVABLE, "B1",
+                                Verdict.CRIMINAL, app.state)
+        self.assertEqual(app._verdict_popup.cget("bg"), DARK.app_bg)
+        panel = app._verdict_popup.winfo_children()[0]
+        self.assertEqual(panel.cget("bg"), DARK.panel_bg)
+        self.assertEqual(next(child for child in panel.winfo_children()
+                              if isinstance(child, tk.Label)).cget("fg"), DARK.warning)
+
+    def test_revealed_card_flips_and_full_clue_is_public_only(self):
+        app = self.app
+        app.card_buttons["B1"].invoke()
+        self.assertIsNone(app.flipped_cell)
+        self.assertNotIn("clue_B1", app.card_buttons["B1"].cget("text"))
+        app.card_buttons["A1"].invoke()
+        self.root.deiconify()
+        self.root.update()
+        self.assertEqual(app.flipped_cell, "A1")
+        self.assertEqual(app.selected_clue, "clue_A1")
+        self.assertIn("clue_A1", app.card_buttons["A1"].cget("text"))
+        self.assertIn(format_clue(app.state.revealed_clues[0], app.state),
+                      app.card_buttons["A1"].cget("text"))
+        self.assertTrue(app.board.card_read_buttons["A1"].winfo_manager())
+        before = app.session.engine.public_state(), app.session.controller.trace.to_dict()
+        app.board.card_read_buttons["A1"].invoke()
+        self.assertIsNotNone(app._clue_popup)
+        text = next(widget for widget in app._clue_popup.winfo_children()[0].winfo_children()
+                    if isinstance(widget, tk.Text))
+        self.assertIn(format_clue(app.state.revealed_clues[0], app.state), text.get("1.0", "end"))
+        self.assertNotIn("clue_B1", text.get("1.0", "end"))
+        app._close_clue_popup()
+        app.card_buttons["A1"].invoke()
+        self.assertIsNone(app.flipped_cell)
+        self.assertIn("Revealed", app.card_buttons["A1"].cget("text"))
+        self.assertEqual((app.session.engine.public_state(),
+                          app.session.controller.trace.to_dict()), before)
+
     def test_select_only_public_clues_and_preserve_combined_cues(self):
         app = self.app
         app.select_cell("B1")
         app.select_clue("clue_A1")
         self.assertEqual(app.highlighted_cells, ("A1", "B1"))
         self.assertEqual(app.card_buttons["B1"].cget("bg"), "#deedff")
-        self.assertEqual(app.card_frames["B1"].cget("highlightbackground"), "#173f72")
-        self.assertIn("UNKNOWN", app.character_text.get())
+        self.assertEqual(app.card_frames["A1"].cget("highlightbackground"), "#173f72")
+        self.assertIn("clue_A1", app.card_buttons["A1"].cget("text"))
+        self.assertIn("INNOCENT", app.character_text.get())
         app.select_clue("clue_B1")
         self.assertEqual(app.selected_clue, "clue_A1")
-        self.assertNotIn("clue_B1", app.clue_text.get())
+        self.assertNotIn("clue_B1", app.card_buttons["B1"].cget("text"))
 
     def test_failed_load_preserves_session_trace_selection_and_widgets(self):
         app = self.app
@@ -159,7 +227,6 @@ class GuiAppTests(unittest.TestCase):
             self.assertTrue(app.load(path))
             self.assertEqual(app.state.size, size)
             self.assertEqual(len(app.card_buttons), size * size)
-            self.assertEqual(len(app.clue_list.get_children()), len(app.state.revealed_clues))
             self.assertIsNone(app.selected_cell)
             self.assertIsNone(app.selected_clue)
             self.assertEqual(app.highlighted_cells, ())
@@ -193,46 +260,91 @@ class GuiAppTests(unittest.TestCase):
                     state = self.app.session.engine.public_state()
                     self.app.render(state)
                     self.root.update_idletasks()
-                    rows = self.app.clue_list.get_children()
-                    self.assertEqual(len(rows), len(state.revealed_clues))
-                    for index, clue in enumerate(state.revealed_clues):
+                    self.assertEqual(len(state.known_verdicts), len(state.revealed_clues))
+                    for (cell, _verdict), clue in zip(state.known_verdicts,
+                                                       state.revealed_clues):
                         kinds.add(clue.kind)
                         if clue.region:
                             regions.add(clue.region.kind)
-                        self.app.clue_list.selection_set(str(index))
-                        self.app.clue_list.event_generate("<<TreeviewSelect>>")
+                        if self.app.flipped_cell == cell:
+                            self.app.card_buttons[cell].invoke()
+                        self.app.card_buttons[cell].invoke()
                         self.assertEqual(self.app.selected_clue, clue.id)
                         expected = (resolve_region(clue.region, state.size) if clue.region
                                     else clue.people)
                         self.assertEqual(self.app.highlighted_cells, expected)
-                        self.assertIn(clue.id, self.app.clue_text.get())
+                        self.assertIn(clue.id, self.app.card_buttons[cell].cget("text"))
         self.assertEqual(kinds, set(ClueType))
         self.assertEqual(regions, set(RegionType))
 
-    def test_card_text_fits_at_minimum_window_with_log_open(self):
+    def test_card_text_fits_at_minimum_window_with_sidebar_trace(self):
         self.assertTrue(self.app.load("puzzle_4x4_extensions.json"))
         self.root.geometry("1000x780")
         self.root.deiconify()
         self.app.select_cell("D4")
-        self.app.trace_open.set(True)
-        self.app._toggle_trace()
         self.root.update()
-        for cell, button in self.app.card_buttons.items():
+        for cell, card in self.app.card_buttons.items():
             with self.subTest(cell=cell):
-                font = tkfont.Font(root=self.root, font=button.cget("font"))
-                wrap = int(button.cget("wraplength"))
-                lines = 0
-                for paragraph in button.cget("text").splitlines():
-                    width = 0
-                    lines += 1
-                    for word in paragraph.split():
-                        word_width = font.measure(word + " ")
-                        if width and width + word_width > wrap:
-                            lines += 1
-                            width = 0
-                        width += word_width
-                self.assertGreaterEqual(button.winfo_height(),
-                                        lines * font.metrics("linespace") + 2 * int(button.cget("pady")))
+                frame = self.app.card_frames[cell]
+                for label in (card.cell_label, card.name_label,
+                              card.profession_label, card.verdict_label):
+                    self.assertTrue(label.winfo_ismapped())
+                    self.assertLessEqual(label.winfo_rooty() + label.winfo_height(),
+                                         frame.winfo_rooty() + frame.winfo_height())
+                self.assertEqual(tkfont.Font(root=self.root,
+                                 font=card.name_label.cget("font")).actual("weight"), "bold")
+                self.assertEqual(tkfont.Font(root=self.root,
+                                 font=card.verdict_label.cget("font")).actual("weight"), "bold")
+                self.assertEqual(card.verdict_label.cget("bg"), card.cget("bg"))
+        revealed_cell = self.app.state.known_verdicts[0][0]
+        self.app.card_buttons[revealed_cell].invoke()
+        self.root.update()
+        clue_card = self.app.card_buttons[revealed_cell]
+        self.assertIn("clue_", clue_card.cget("text"))
+        self.assertTrue(self.app.board.card_read_buttons[revealed_cell].winfo_ismapped())
+        self.assertTrue(clue_card.clue_sentence.winfo_ismapped())
+        self.assertLessEqual(clue_card.clue_sentence.winfo_rooty()
+                             + clue_card.clue_sentence.winfo_height(),
+                             clue_card.read_button.winfo_rooty())
+
+    def test_five_by_five_cards_keep_headers_professions_and_clue_accessible(self):
+        self.assertTrue(self.app.load("puzzle_5x5_mixed.json"))
+        self.root.deiconify()
+        for geometry in ("1000x780", "1100x800"):
+            for dark in (False, True):
+                with self.subTest(geometry=geometry, dark=dark):
+                    self.root.geometry(geometry)
+                    if self.app.dark_mode.get() != dark:
+                        self.app.theme_button.invoke()
+                    self.root.update()
+                    self.assertEqual(len(self.app.card_buttons), 25)
+                    for card in self.app.card_buttons.values():
+                        self.assertTrue(card._compact)
+                        self.assertLessEqual(card.cell_label.winfo_reqwidth()
+                                             + card.face_label.winfo_reqwidth(),
+                                             card.header.winfo_width())
+                        self.assertEqual(card.name_label.winfo_height(),
+                                         card.name_label.winfo_reqheight())
+                        self.assertEqual(card.profession_label.winfo_height(),
+                                         card.profession_label.winfo_reqheight())
+                        self.assertEqual(card.verdict_label.winfo_height(),
+                                         card.verdict_label.winfo_reqheight())
+        self.app.select_clue("clue_A1")
+        self.root.geometry("1000x780")
+        self.root.update()
+        clue_card = self.app.card_buttons["A1"]
+        self.assertIn("Exactly 2 Criminals", clue_card.clue_sentence.cget("text"))
+        self.assertTrue(clue_card.read_button.winfo_ismapped())
+        self.assertLessEqual(clue_card.clue_sentence.winfo_rooty()
+                             + clue_card.clue_sentence.winfo_height(),
+                             clue_card.read_button.winfo_rooty())
+        clue_card.read_button.invoke()
+        self.assertIn(format_clue(self.app.state.revealed_clues[0], self.app.state),
+                      self.app._clue_detail.get("1.0", "end"))
+        self.app._close_clue_popup()
+        self.root.geometry("1200x900")
+        self.root.update()
+        self.assertFalse(self.app.card_buttons["B1"]._compact)
 
 
 class BoardViewTests(unittest.TestCase):
@@ -354,23 +466,74 @@ class GameplayTests(unittest.TestCase):
         for cell, verdict, label in cases:
             with self.subTest(label=label):
                 self.assertTrue(self.app.restart())
+                self.assertIsNone(self.app._verdict_popup)
                 before = self.app.state
                 buttons = dict(self.app.card_buttons)
                 self.submit(cell, verdict)
-                self.assertIn(label, self.app.feedback.get())
+                self.assertEqual(self.app.feedback.get(), "")
+                self.assertEqual(self.app.status_label.winfo_manager(), "")
+                self.assertEqual(self.app.summary_label.master.cget("text"), "Deduction trace")
+                popup = self.app._verdict_popup
                 self.assertEqual(self.app.session.controller.trace.steps, [])
                 if label == "ACCEPTED":
+                    self.assertIsNone(popup)
                     self.assertEqual(len(self.app.state.revealed_clues), len(before.revealed_clues) + 1)
                     self.assertIn("clue_B1", [clue.id for clue in self.app.state.revealed_clues])
                     self.assertEqual(dict(self.app.state.known_verdicts)[cell], verdict)
-                    self.assertIn("Revealed", self.app.card_buttons[cell].cget("text"))
+                    self.assertIn("clue_B1", self.app.card_buttons[cell].cget("text"))
                     for button in self.app.manual_buttons:
                         self.assertTrue(button.instate(["disabled"]))
                 else:
+                    self.assertIsNotNone(popup)
+                    self.assertEqual(popup.title(), {
+                        "CONTRADICTED": "Verdict contradicted",
+                        "NOT_PROVABLE": "Not provable yet",
+                    }[label])
+                    notice = " ".join(widget.cget("text") for widget in popup.winfo_children()[0].winfo_children()
+                                      if isinstance(widget, tk.Label))
+                    self.assertIn(cell, notice)
+                    if label == "CONTRADICTED":
+                        self.assertIn("Bea at B1 is Criminal", notice)
                     self.assertEqual(self.app.state, before)
                     self.assertEqual(self.app.session.engine.public_state(), before)
                     self.assertEqual(self.app.card_buttons, buttons)
                     self.assertIn("Face down", self.app.card_buttons[cell].cget("text"))
+        self.assertTrue(self.app.load("puzzle_4x4_basic.json"))
+        self.assertIsNone(self.app._verdict_popup)
+
+    def test_verdict_notice_closes_with_escape_without_submitting_again(self):
+        self.root.deiconify()
+        before = self.app.state
+        self.submit("B1", Verdict.INNOCENT)
+        popup = self.app._verdict_popup
+        self.assertIsNotNone(popup)
+        self.assertIs(popup.grab_current(), popup)
+        popup.event_generate("<Escape>")
+        self.root.update()
+        self.assertIsNone(self.app._verdict_popup)
+        self.assertEqual(self.app.state, before)
+        self.assertEqual(self.app.session.controller.trace.steps, [])
+
+    def test_manual_attempts_share_the_displayed_step_sequence(self):
+        self.submit("B1", Verdict.INNOCENT)
+        self.submit("B1", Verdict.CRIMINAL)
+        self.assertIsNone(self.app._verdict_popup)
+        log = self.app.trace_text.get("1.0", "end-1c")
+        self.assertLess(log.index("Step 1: Manual | B1 | INNOCENT"),
+                        log.index("Step 2: Manual | B1 | CRIMINAL"))
+        self.assertIn("Result: CONTRADICTED", log)
+        self.assertIn("Knowledge base: unchanged", log)
+        self.assertIn("New clue: clue_B1", log)
+        self.assertIn("Rejection: KB + B1=Innocent → UNSAT", log)
+        self.assertIn("Proof: KB + B1=Innocent → UNSAT", log)
+        self.assertLess(log.index("Proof: KB + B1=Innocent → UNSAT"),
+                        log.index("New clue: clue_B1"))
+        self.assertNotIn("Query 1: ENGINE", log)
+        self.app.sat_details_button.invoke()
+        self.assertIn("Query 1: ENGINE", self.app.trace_text.get("1.0", "end-1c"))
+        self.app.sat_details_button.invoke()
+        self.assertNotIn("Query 1: ENGINE", self.app.trace_text.get("1.0", "end-1c"))
+        self.assertEqual(self.app.session.controller.trace.steps, [])
 
     def test_submit_captures_cell_and_verdict_and_all_writes_are_on_tk(self):
         entered, release = Event(), Event()
@@ -408,8 +571,11 @@ class GameplayTests(unittest.TestCase):
         trace = self.app.session.controller.trace
         self.app.solver_buttons[0].invoke()
         self.pump()
-        self.assertIn("Hint: B1", self.app.feedback.get())
-        self.assertIn("Criminal", self.app.feedback.get())
+        self.assertEqual(self.app.hint_text.get(), "B1 → Criminal")
+        self.assertEqual(self.app.hint_banner.winfo_manager(), "grid")
+        self.assertEqual(self.app.feedback.get(), "")
+        self.assertEqual(self.app.status_label.winfo_manager(), "")
+        self.assertIsNot(self.app.status_label.master, self.app.summary_label.master)
         self.assertEqual(self.app.state, before)
         self.assertEqual(self.app.session.engine.public_state(), before)
         self.assertIs(self.app.session.controller.trace, trace)
@@ -421,12 +587,39 @@ class GameplayTests(unittest.TestCase):
         self.assertEqual(self.app.card_frames["B1"].cget("highlightbackground"), "#173f72")
         self.assertEqual(self.app.card_frames["B1"].cget("bg"), "#b56a00")
         self.assertIn("UNKNOWN", button.cget("text"))
+        self.submit("C1", Verdict.CRIMINAL)
+        self.assertEqual(self.app.hint_text.get(), "B1 → Criminal")
+        self.assertEqual(self.app.hint_banner.winfo_manager(), "grid")
+        self.app._close_verdict_popup()
         self.submit("B1", Verdict.CRIMINAL)
+        self.assertEqual(self.app.hint_banner.winfo_manager(), "")
         self.assertTrue(self.app.hint())
         self.pump()
-        self.assertIn("Hint: C1", self.app.feedback.get())
+        self.assertTrue(self.app.hint_text.get().startswith("C1 → "))
         self.assertEqual(len(self.app.state.known_verdicts), 2)
         self.assertEqual(trace.steps, [])
+
+    def test_hint_banner_recolors_and_clears_on_restart_load_and_auto_solve(self):
+        self.assertTrue(self.app.hint())
+        self.pump()
+        self.app.theme_button.invoke()
+        self.assertEqual(self.app.hint_banner.cget("bg"), DARK.hint_bg)
+        self.assertEqual(self.app.hint_heading.cget("fg"), DARK.warning)
+        self.assertEqual(self.app.card_frames["B1"].cget("highlightbackground"),
+                         DARK.hint_outline)
+        self.assertTrue(self.app.restart())
+        self.assertEqual(self.app.hint_banner.winfo_manager(), "")
+        self.assertEqual(self.app.hint_text.get(), "")
+        self.assertTrue(self.app.hint())
+        self.pump()
+        self.assertTrue(self.app.load("puzzle_4x4_basic.json"))
+        self.assertEqual(self.app.hint_banner.winfo_manager(), "")
+        self.assertTrue(self.app.hint())
+        self.pump()
+        self.assertEqual(self.app.hint_text.get(), "B1 → Criminal")
+        self.assertTrue(self.app.auto_solve())
+        self.assertEqual(self.app.hint_banner.winfo_manager(), "")
+        self.pump()
 
     def test_auto_reveal_order_terminal_and_ui_updates_between_jobs(self):
         renders = []
@@ -446,13 +639,88 @@ class GameplayTests(unittest.TestCase):
         self.assertEqual({thread for _, thread in renders}, {get_ident()})
         self.assertEqual(trace.outcome, RunOutcome.SOLVED)
         self.assertIn("SOLVED", self.app.feedback.get())
-        self.assertIn("SOLVED", self.app.progress.get())
+        self.assertIn("SOLVED", self.app.summary.get())
         self.assertEqual(len(self.app.state.revealed_clues), 9)
         self.assertFalse(self.app.auto_running)
         self.assertTrue(self.app.hint())
         self.pump()
         self.assertIn("SOLVED", self.app.feedback.get())
         self.assertEqual(len(trace.steps), 8)
+
+    def test_summary_tracks_public_reveals_and_current_trace(self):
+        self.assertEqual(self.app.summary.get(),
+                         "Summary: Not finished | Revealed 1/9 | Agent steps 0 | Auto Solve SAT queries 0")
+        self.submit("B1", Verdict.CRIMINAL)
+        self.assertIn("Revealed 2/9 | Agent steps 0 | Auto Solve SAT queries 0", self.app.summary.get())
+        self.assertTrue(self.app.hint())
+        self.pump()
+        self.assertIn("Revealed 2/9 | Agent steps 0 | Auto Solve SAT queries 0", self.app.summary.get())
+        self.assertTrue(self.app.auto_solve())
+        self.pump()
+        trace = self.app.session.controller.trace
+        queries = sum(len(step.queries) for step in trace.steps) + len(trace.final_queries)
+        self.assertEqual(self.app.summary.get(),
+                         f"Summary: SOLVED | Revealed 9/9 | Agent steps 7 | Auto Solve SAT queries {queries}")
+        self.assertTrue(self.app.restart())
+        self.assertEqual(self.app.summary.get(),
+                         "Summary: Not finished | Revealed 1/9 | Agent steps 0 | Auto Solve SAT queries 0")
+
+    def test_solver_metrics_exclude_manual_and_hint_and_reset(self):
+        empty = "Run Auto Solve to see metrics."
+        self.assertEqual(self.app.metrics_status.get(), empty)
+        self.assertEqual(self.app.metrics_grid.winfo_manager(), "")
+        self.submit("B1", Verdict.CRIMINAL)
+        self.assertEqual(self.app.metrics_status.get(), empty)
+        self.assertTrue(self.app.hint())
+        self.pump()
+        self.assertEqual(self.app.metrics_status.get(), empty)
+        self.assertTrue(self.app.auto_solve())
+        self.assertEqual(self.app.metrics_status.get(), "Auto Solve running…")
+        self.pump()
+        trace = self.app.session.controller.trace
+        queries = [query for step in trace.steps for query in step.queries]
+        queries.extend(trace.final_queries)
+        self.assertEqual(self.app.metrics_status.get(), "Last Auto Solve: SOLVED")
+        self.assertEqual(self.app.metrics_grid.winfo_manager(), "grid")
+        self.assertEqual(self.app.metrics_status_label.master.cget("text"), "Solver Metrics")
+        cells = self.app.metrics_grid.winfo_children()
+        self.assertEqual([(int(cell.grid_info()["row"]), int(cell.grid_info()["column"]))
+                          for cell in cells],
+                         [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)])
+        values = {name: var.get() for name, var in self.app.metrics_values.items()}
+        self.assertEqual(values, {
+            "Agent steps": "7", "SAT calls": str(len(queries)),
+            "Total SAT time": f"{sum(q.stats.runtime_seconds for q in queries) * 1000:.3f} ms",
+            "Decisions": str(sum(q.stats.decisions for q in queries)),
+            "Propagations": str(sum(q.stats.propagations for q in queries)),
+            "Backtracks": str(sum(q.stats.backtracks for q in queries)),
+        })
+        self.assertTrue(self.app.auto_solve())
+        self.assertEqual(self.app.metrics_status.get(), "Auto Solve running…")
+        self.assertEqual(self.app.metrics_grid.winfo_manager(), "")
+        self.pump()
+        self.assertEqual(self.app.metrics_status.get(), "Last Auto Solve: SOLVED")
+        self.assertEqual(self.app.metrics_values["Agent steps"].get(), "0")
+        self.assertTrue(self.app.restart())
+        self.assertEqual(self.app.metrics_status.get(), empty)
+        self.assertEqual(self.app.metrics_grid.winfo_manager(), "")
+
+    def test_sidebar_orders_controls_benchmark_and_visible_trace(self):
+        self.root.deiconify()
+        self.root.geometry("1000x780")
+        self.root.update()
+        panels = (self.app.manual_buttons[0].master,
+                  self.app.solver_buttons[0].master,
+                  self.app.metrics_status_label.master,
+                  self.app.summary_label.master)
+        self.assertEqual([int(panel.grid_info()["row"]) for panel in panels], [0, 1, 2, 3])
+        self.assertTrue(all(panel.master is panels[0].master for panel in panels))
+        self.assertTrue(self.app.trace_text.winfo_ismapped())
+        self.assertTrue(self.app.trace_scroll.winfo_ismapped())
+        self.assertLess(self.app.trace_text.winfo_rooty(),
+                        self.root.winfo_rooty() + self.root.winfo_height())
+        self.assertTrue(self.app.manual_buttons[0].winfo_ismapped())
+        self.assertTrue(self.app.summary_label.winfo_ismapped())
 
     def test_auto_after_manual_starts_trace_at_current_public_state(self):
         self.submit("B1", Verdict.CRIMINAL)
@@ -464,6 +732,10 @@ class GameplayTests(unittest.TestCase):
         self.assertEqual([step.cell for step in trace.steps],
                          ["C1", "A2", "B2", "C2", "A3", "B3", "C3"])
         self.assertEqual(trace.outcome, RunOutcome.SOLVED)
+        log = self.app.trace_text.get("1.0", "end-1c")
+        self.assertLess(log.index("Step 1: Manual | B1 | CRIMINAL"),
+                        log.index("Step 2: Auto Solve | C1 | CRIMINAL"))
+        self.assertIn("Auto Solve outcome: SOLVED", log)
         self.assertTrue(self.app.restart())
         self.assertEqual(len(self.app.state.known_verdicts), 1)
         self.assertEqual(self.app.session.controller.trace.steps, [])
@@ -568,7 +840,7 @@ class GameplayTests(unittest.TestCase):
                 self.assertEqual(self.app.session.controller.trace.steps, [])
                 self.assertIn("UNKNOWN", self.app.card_buttons["B1"].cget("text"))
 
-    def test_manual_inconsistent_feedback_and_invalid_selection(self):
+    def test_manual_inconsistent_popup_and_invalid_selection(self):
         self.assertFalse(self.app.submit_verdict(Verdict.CRIMINAL))
         self.app.select_cell("A1")
         self.assertFalse(self.app.submit_verdict(Verdict.CRIMINAL))
@@ -577,7 +849,8 @@ class GameplayTests(unittest.TestCase):
         # Fault-injected public response only, confined to this test.
         with patch.object(self.app.session.engine, "submit", return_value=SubmissionResult(SubmissionStatus.INCONSISTENT)):
             self.submit("B1", Verdict.CRIMINAL)
-        self.assertIn("INCONSISTENT", self.app.feedback.get())
+        self.assertEqual(self.app.feedback.get(), "")
+        self.assertEqual(self.app._verdict_popup.title(), "Knowledge base inconsistent")
         self.assertEqual(self.app.state, before)
 
     def test_action_faults_are_safe_and_auto_stops_on_error(self):
@@ -723,29 +996,25 @@ class AcceptanceTests(unittest.TestCase):
     def log(self):
         return self.app.trace_text.get("1.0", "end-1c")
 
-    def test_six_real_puzzles_through_gui_auto_and_public_clue_selection(self):
+    def test_six_real_puzzles_through_gui_auto_and_public_clue_cards(self):
         paths = sorted(DATA_DIR.glob("*.json"))
         self.assertGreaterEqual(len(paths), 6)
         kinds, regions, sizes = set(), set(), set()
         self.root.deiconify()
-        self.app.trace_open.set(True)
-        self.app._toggle_trace()
         original = self.app.render
         snapshots = []
 
         def inspect_public(state):
             original(state)
             snapshots.append(len(state.known_verdicts))
-            for index, clue in enumerate(state.revealed_clues):
+            for clue in state.revealed_clues:
                 kinds.add(clue.kind)
                 if clue.region:
                     regions.add(clue.region.kind)
-                self.app.clue_list.selection_set(str(index))
-                self.app.clue_list.event_generate("<<TreeviewSelect>>")
+                self.app.select_clue(clue.id)
                 expected = resolve_region(clue.region, state.size) if clue.region else clue.people
                 self.assertEqual(self.app.highlighted_cells, expected)
-                self.assertIn(clue.id, self.app.clue_text.get())
-                self.assertIn(clue.id, self.app.clue_list.item(str(index), "values")[0])
+                self.assertIn(clue.id, self.app.card_buttons[self.app.flipped_cell].cget("text"))
 
         for path in paths:
             with self.subTest(puzzle=path.name):
@@ -762,11 +1031,14 @@ class AcceptanceTests(unittest.TestCase):
                 total = initial.size ** 2
                 self.assertEqual(snapshots, list(range(len(initial.known_verdicts) + 1, total + 1)) + [total])
                 self.assertEqual(len(trace.steps), total - len(initial.known_verdicts))
-                self.assertIn("Run outcome: SOLVED", self.log())
-                self.assertIn(f"Final queries: {len(trace.final_queries)}", self.log())
+                self.assertIn("Auto Solve outcome: SOLVED", self.log())
+                self.assertIn(f"Final SAT queries: {len(trace.final_queries)}", self.log())
+                self.assertEqual(len(self.app._trace_events), len(trace.steps) + 1)
                 before = trace.to_dict()
                 with patch.object(LogicAgent, "next_move", side_effect=AssertionError("Presentation must not run SAT")):
-                    self.assertEqual(format_trace(trace), self.log())
+                    displayed = self.log()
+                    self.app._update_trace()
+                    self.assertEqual(displayed, self.log())
                 self.assertEqual(trace.to_dict(), before)
                 self.app.restart_button.invoke()
                 self.assertEqual(self.app.state, initial)
@@ -799,12 +1071,13 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(len(data["steps"]), 7)
         self.assertEqual(data["steps"][0]["cell"], "C1")
         self.assertEqual(set(data), {"schema_version", "puzzle_id", "variable_map", "initial_state", "steps", "final_queries", "outcome"})
-        for step in data["steps"]:
+        self.assertIn("Step 1: Manual | B1 | CRIMINAL", self.log())
+        for displayed_step, step in enumerate(data["steps"], 2):
             self.assertTrue(step["active_clue_ids"])
             self.assertEqual(step["revealed_clue"]["id"], step["revealed_clue_id"])
             self.assertIn(step["revealed_clue_id"], self.log())
             self.assertTrue(step["queries"])
-            self.assertIn(f"Step {step['step']}: {step['cell']} | {step['verdict']}", self.log())
+            self.assertIn(f"Step {displayed_step}: Auto Solve | {step['cell']} | {step['verdict']}", self.log())
             self.assertIn("Active public clues: " + ", ".join(step["active_clue_ids"]), self.log())
         for query in [q for step in data["steps"] for q in step["queries"]] + data["final_queries"]:
             self.assertIn(query["caller"], {"AGENT", "ENGINE"})
@@ -838,7 +1111,8 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(self.app.state, state)
         self.assertTrue(self.app.hint())
         self.pump()
-        self.assertIn("B1", self.app.feedback.get())
+        self.assertEqual(self.app.hint_text.get(), "B1 → Criminal")
+        self.assertEqual(self.app.feedback.get(), "")
 
     def test_export_guard_during_worker_and_auto_gap(self):
         release = Event()
@@ -880,10 +1154,14 @@ class AcceptanceTests(unittest.TestCase):
             self.pump()
             self.assertEqual(controller.trace.steps, [])
             self.assertTrue(controller.trace.final_queries)
-            self.assertIn(f"Run outcome: {outcome}", self.log())
+            self.assertIn(f"Auto Solve outcome: {outcome}", self.log())
+            self.assertIn(f"Final SAT queries: {len(controller.trace.final_queries)}", self.log())
+            self.assertNotIn("Query 1: AGENT", self.log())
+            self.app.sat_details_button.invoke()
             self.assertIn("Query 1: AGENT", self.log())
+            self.app.sat_details_button.invoke()
             self.assertIn("UNKNOWN", self.app.card_buttons["B1"].cget("text"))
-            self.assertIn(outcome, self.app.progress.get())
+            self.assertIn(outcome, self.app.summary.get())
             with TemporaryDirectory() as directory:
                 path = Path(directory) / "terminal.json"
                 with patch("griductive.gui.app.filedialog.asksaveasfilename", return_value=str(path)):
@@ -902,16 +1180,19 @@ class AcceptanceTests(unittest.TestCase):
             self.pump()
         self.assertEqual(self.app.state, before)
         self.assertEqual(self.app.session.controller.trace.steps, [])
-        self.assertIn("Run outcome: TIMEOUT", self.log())
-        self.assertIn("B1=Criminal | TIMEOUT", self.log())
+        self.assertIn("Auto Solve outcome: TIMEOUT", self.log())
+        self.assertEqual(self.app.metrics_status.get(), "Last Auto Solve: TIMEOUT")
+        self.assertEqual(self.app.metrics_values["SAT calls"].get(), "1")
+        self.assertEqual(self.app.metrics_values["Decisions"].get(), "3")
+        self.assertIn("SAT query timed out: B1=Criminal", self.log())
         self.assertNotIn("UNSAT", self.log())
-        self.assertIn("TIMEOUT", self.app.progress.get())
+        self.assertIn("TIMEOUT", self.app.summary.get())
 
     def test_controller_error_is_distinct_and_bad_load_preserves_trace(self):
         with patch.object(LogicAgent, "next_move", side_effect=RuntimeError("private text")):
             self.assertTrue(self.app.auto_solve())
             self.pump()
-        self.assertIn("Run outcome: ERROR", self.log())
+        self.assertIn("Auto Solve outcome: ERROR", self.log())
         self.assertNotIn("private text", self.log() + self.app.feedback.get())
         before = self.log(), self.app.state, self.app.session, self.app.generation
         self.assertFalse(self.app.load("missing-p1-review.json"))
@@ -920,8 +1201,6 @@ class AcceptanceTests(unittest.TestCase):
     def test_long_trace_scrolls_and_restart_resets_terminal_content(self):
         self.root.deiconify()
         self.root.geometry("1000x860")
-        self.app.trace_open.set(True)
-        self.app._toggle_trace()
         self.assertTrue(self.app.auto_solve())
         self.pump()
         self.root.update()
@@ -931,35 +1210,36 @@ class AcceptanceTests(unittest.TestCase):
         self.assertGreater(self.app.trace_text.yview()[0], 0)
         self.assertTrue(self.app.trace_scroll.winfo_ismapped())
         self.app.restart_button.invoke()
-        self.assertIn("Run outcome: Not finished", self.log())
-        self.assertIn("Final queries: 0", self.log())
+        self.assertIn("Initial public clues:", self.log())
+        self.assertNotIn("Auto Solve outcome:", self.log())
         self.assertNotIn("Step 1:", self.log())
 
-    def test_real_long_clue_and_both_scroll_panes_at_practical_sizes(self):
+    def test_real_long_clue_card_and_log_at_practical_sizes(self):
         self.assertTrue(self.app.load("puzzle_4x4_extensions.json"))
         self.root.deiconify()
-        self.app.trace_open.set(True)
-        self.app._toggle_trace()
         self.app.solver_buttons[1].invoke()
         self.pump()
         clue = max(self.app.state.revealed_clues, key=lambda clue: len(format_clue(clue, self.app.state)))
         self.app.select_clue(clue.id)
         self.app.select_cell("D4")
-        for geometry in ("1000x860", "1100x900"):
+        for geometry in ("1000x900", "1100x950"):
             with self.subTest(geometry=geometry):
                 self.root.geometry(geometry)
                 self.root.update()
-                for widget in (self.app.clue_label, self.app.highlight_label,
-                               self.app.manual_buttons[1], self.app.trace_text, self.app.export_button):
+                for widget in (self.app.board.card_read_buttons[self.app.flipped_cell],
+                               self.app.manual_buttons[1],
+                               self.app.trace_text, self.app.export_button):
                     self.assertTrue(widget.winfo_ismapped())
                     self.assertLessEqual(widget.winfo_rooty() + widget.winfo_height(),
                                          self.root.winfo_rooty() + self.root.winfo_height())
-                self.assertEqual(self.app.clue_label.winfo_height(), self.app.clue_label.winfo_reqheight())
-                self.assertLess(self.app.clue_list.yview()[1] - self.app.clue_list.yview()[0], 1)
-                self.app.clue_list.yview_moveto(1)
+                self.assertIn(clue.id, self.app.card_buttons[self.app.flipped_cell].cget("text"))
+                self.app.board.card_read_buttons[self.app.flipped_cell].invoke()
+                detail = next(widget for widget in self.app._clue_popup.winfo_children()[0].winfo_children()
+                              if isinstance(widget, tk.Text))
+                self.assertIn(format_clue(clue, self.app.state), detail.get("1.0", "end"))
+                self.app._close_clue_popup()
                 self.app.trace_text.yview_moveto(1)
                 self.root.update()
-                self.assertGreater(self.app.clue_list.yview()[0], 0)
                 self.assertGreater(self.app.trace_text.yview()[0], 0)
 
 

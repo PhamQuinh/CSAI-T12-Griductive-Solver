@@ -25,11 +25,13 @@ Lệnh thứ hai mở một cửa sổ Tk nhỏ; đóng cửa sổ này trước
 | File | Vai trò |
 | --- | --- |
 | `__init__.py` | Đánh dấu `griductive.gui` là package Python. |
-| `app.py` | Tạo cửa sổ Tkinter, bố trí các khu vực và điều phối thao tác của người dùng. Hàm `launch()` mở GUI. |
-| `board_view.py` | Vẽ bàn cờ, trạng thái thẻ, lựa chọn ô, vùng clue và dấu hiệu Hint. |
+| `app.py` | Tạo cửa sổ Tkinter, điều phối thao tác, lật thẻ công khai và cửa sổ đọc clue đầy đủ. Hàm `launch()` mở GUI. |
+| `board_view.py` | Vẽ bàn cờ, hai mặt của thẻ đã mở, lựa chọn ô, vùng clue và dấu hiệu Hint. |
+| `card_widget.py` | Dựng từng thẻ với kiểu chữ riêng cho tọa độ, tên, nghề, verdict và nội dung clue; tự chuyển sang bố cục gọn khi ô nhỏ (như bàn 5×5), giữ thao tác chuột/bàn phím. |
 | `presentation.py` | Chuyển `PublicState` thành nội dung hiển thị, định dạng clue và xác định các ô được clue nhắc tới. |
 | `session.py` | Xác định đường dẫn puzzle, tải dữ liệu và tạo phiên Engine–Agent–Controller; chuyển lỗi Load thành thông báo an toàn. |
 | `trace_view.py` | Định dạng trace công khai của controller để hiển thị trong giao diện. |
+| `theme.py` | Định nghĩa bảng màu Light/Dark cho panel, thẻ, nút, trace và hộp thoại. |
 | `worker.py` | Chạy tác vụ tính toán ngoài luồng Tk, chuyển kết quả về luồng giao diện và loại bỏ kết quả từ phiên cũ. |
 | `README.md` | Tài liệu hướng dẫn này. |
 
@@ -52,10 +54,12 @@ python main.py
 Trong cửa sổ game:
 
 1. Dùng `Browse…` để chọn puzzle JSON, hoặc nhập tên file mẫu như `demo_3x3_chain.json`, rồi nhấn `Load`. Tên file tương đối được tìm trong thư mục puzzle; đường dẫn tuyệt đối có thể trỏ tới file ở nơi khác.
-2. Chọn một thẻ để xem tên, nghề và verdict đã công khai. Chọn một clue trong `Revealed clues` để đọc nội dung và tô sáng các ô liên quan. Thẻ chưa mở vẫn hiển thị `UNKNOWN`.
-3. Với thẻ chưa mở, nhấn `Criminal` hoặc `Innocent` để nộp phán quyết. Phán quyết chỉ mở thẻ và clue mới khi được chứng minh và chấp nhận; các trường hợp bị từ chối không đổi bàn cờ.
-4. Nhấn `Hint` để xem một bước có thể chứng minh mà không mở thẻ. Nhấn `Auto Solve` để Agent giải và cập nhật bàn cờ từng bước. `Restart` đưa puzzle về trạng thái ban đầu.
-5. Mở `Expand log` để xem trace suy luận; dùng `Export trace` để lưu trace công khai thành file JSON.
+   Công tắc `Dark mode` trên thanh công cụ đổi màu giao diện ngay trong phiên chơi; Light là mặc định.
+2. Chọn thẻ chưa mở để xem nhân vật và nộp verdict; thẻ này vẫn hiển thị `UNKNOWN` và không có mặt clue. Nhấn thẻ đã mở để lật giữa mặt nhân vật và mặt clue công khai, đồng thời tô sáng các ô liên quan. Mặt clue có ID, loại và hiện đầy đủ câu gợi ý khi còn chỗ; nếu câu quá dài, dùng `Read full clue` trên thẻ để đọc đầy đủ. Với bàn 5×5 hoặc cửa sổ hẹp, thẻ tự dùng khoảng đệm và cỡ chữ gọn hơn; khi mở rộng cửa sổ, thẻ trở lại kiểu chữ thông thường.
+3. Với thẻ chưa mở, nhấn `Criminal` hoặc `Innocent` để nộp phán quyết. Nếu được chấp nhận, thẻ mở và hiện clue mới ngay, **không có popup**; bước `ACCEPTED` vẫn được ghi trong `Deduction trace`. Nếu chưa chứng minh được, bị bác bỏ hoặc tri thức mâu thuẫn, cửa sổ thông báo xuất hiện; đóng bằng `Close` hoặc Escape. Các trường hợp bị từ chối không đổi bàn cờ và không có thông báo trùng ở dòng trạng thái.
+4. Nhấn `Hint` để xem một bước có thể chứng minh mà không mở thẻ. Kết quả hiện trong khung màu hổ phách ngay dưới các nút Solver controls, đồng thời ô gợi ý có viền cùng màu; không hiện ở dòng trạng thái dưới cửa sổ. Khung giữ gợi ý đến khi verdict được chấp nhận, Load thành công, Restart hoặc Auto Solve. Nhấn `Auto Solve` để Agent giải và cập nhật bàn cờ từng bước. `Restart` đưa puzzle về trạng thái ban đầu.
+5. Cột phải xếp `Selected character` → `Solver controls` → `Solver Metrics` → `Deduction trace`. Dòng `Summary` ở đầu trace luôn hiển thị kết quả hiện tại, số thẻ đã mở, số bước Agent và số SAT queries thuộc controller trace hiện tại. Log ngay bên dưới hiển thị lịch sử chung: từng verdict thủ công và bước Auto Solve có số thứ tự, kết quả, số SAT queries, phép kiểm tra quyết định và clue mới nếu được chấp nhận. Danh sách từng query được ẩn mặc định; bật `Show SAT details` để xem assumptions, kết quả và stats của chúng. `Export Agent trace` lưu **controller trace của Auto Solve** với toàn bộ query thành JSON; lịch sử thủ công đang hiển thị trong GUI không nằm trong file này. Phán quyết thủ công tăng số thẻ mở nhưng không tăng số bước Agent trong Summary; `Hint` không thêm query vào controller trace.
+6. Khối `Solver Metrics` ngay dưới `Solver controls` chỉ ghi số liệu **lượt Auto Solve gần nhất**: kết quả và sáu chỉ số trong lưới 3×2 gồm Agent steps, SAT calls, Total SAT time, decisions, propagations, backtracks. Manual/Hint không cộng vào khối này. Khi bắt đầu Auto Solve mới, số liệu cũ được thay bằng trạng thái đang chạy; Load/Restart xóa lượt cũ. `Total SAT time` hiển thị bằng mili giây và là tổng thời gian các lần gọi DPLL, không phải thời gian toàn lượt benchmark chính thức của runner thí nghiệm.
 
 Nếu `Load` thất bại, phiên game đang chơi vẫn được giữ nguyên. Khi sao chép ứng dụng sang thư mục khác, hãy mang theo mã nguồn trong `Source/` và dữ liệu puzzle JSON; không cần thư mục `.git`.
 
