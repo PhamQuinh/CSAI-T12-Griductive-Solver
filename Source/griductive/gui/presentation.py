@@ -36,6 +36,15 @@ def board_cards(state: PublicState) -> tuple[CardView, ...]:
                  for cell in ordered_cells(state.size))
 
 
+def revealed_card_clues(state: PublicState) -> dict[str, Clue]:
+    """Pair Engine's ordered public reveals; never infer ownership from clue IDs."""
+    validate_public_state(state)
+    if len(state.known_verdicts) != len(state.revealed_clues):
+        return {}
+    return {cell: clue for (cell, _verdict), clue in
+            zip(state.known_verdicts, state.revealed_clues)}
+
+
 def clue_cells(clue: Clue, size: int) -> tuple[str, ...]:
     if clue.kind in (ClueType.FACT, ClueType.SAME, ClueType.DIFFERENT):
         return clue.people

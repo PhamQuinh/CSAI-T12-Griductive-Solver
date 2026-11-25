@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from griductive.core.models import Character, Clue, ClueType, PublicState, Region, RegionType, Verdict
-from griductive.gui.presentation import board_cards, clue_cells, format_clue
+from griductive.gui.presentation import board_cards, clue_cells, format_clue, revealed_card_clues
 
 
 def public_board(size=3):
@@ -15,6 +15,12 @@ def public_board(size=3):
 
 
 class PresentationTests(unittest.TestCase):
+    def test_revealed_clue_owner_uses_public_order_not_clue_id(self):
+        clue = Clue("unrelated_id", ClueType.FACT, people=("A1",), status=Verdict.CRIMINAL)
+        state = replace(public_board(), revealed_clues=(clue,))
+        self.assertEqual(revealed_card_clues(state), {"B2": clue})
+        self.assertEqual(revealed_card_clues(replace(state, revealed_clues=())), {})
+
     def test_board_uses_public_verdicts_only_and_orders_metadata(self):
         for size in (3, 4):
             with self.subTest(size=size):
