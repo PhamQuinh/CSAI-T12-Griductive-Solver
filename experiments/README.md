@@ -1,6 +1,6 @@
 # Thí nghiệm — Task D
 
-Phúc viết runner (`experiments/runner.py`); Quỳnh cung cấp controller/trace, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Bộ official-v1 trong experiments/results/ đã được đo lại từ source commit sạch 35682b6bf095a6bdf9fd91e75894f2f4b767ac69, git_dirty=false. Sáu gameplay SOLVED và sáu kiểm định offline UNIQUE; kết quả và bảng báo cáo được đồng bộ từ cùng đợt chạy. Quy ước dưới đây là hợp đồng phiên bản 1.
+Phúc viết runner (`experiments/runner.py`); Quỳnh cung cấp controller/trace, Vinh cung cấp SAT stats, Triệu cung cấp CNF counts. Bộ official-v2 trong experiments/results/ đã được đo trên bộ nộp sáu màn (2×3×3, 2×4×4, 2×5×5) từ `data/puzzles/submission.txt` tại source commit sạch c96422fa14536d9fd28776ea35b91f497d65dcc6, git_dirty=false. Sáu gameplay SOLVED và sáu kiểm định offline UNIQUE; kết quả và bảng báo cáo được đồng bộ từ cùng đợt chạy. Quy ước dưới đây là hợp đồng phiên bản 1.
 
 ## Cách đếm DPLL đã chốt
 
@@ -53,11 +53,18 @@ $env:PYTHONPATH = "Source"
 python experiments/runner.py --sat-timeout 5
 ```
 
-Sau khi commit phần code và test, chạy từ working tree sạch chứa runner để tái tạo bộ chính thức trong `experiments/results/`, rồi commit các artifacts trong commit riêng:
+Sau khi commit phần code và test, chạy từ working tree sạch chứa runner và `data/puzzles/submission.txt` để tái tạo bộ chính thức `official-v2`, rồi chép vào `experiments/results/` và commit các artifacts trong commit riêng:
 
 ```powershell
 $env:PYTHONPATH = "Source"
-python experiments/runner.py --out-dir experiments/results --configuration default --run-id official-v1 --sat-timeout 5 --require-clean-source --uniqueness-out experiments/results/uniqueness.csv
+$puzzles = @(Get-Content -LiteralPath "data/puzzles/submission.txt" | ForEach-Object {
+    $name = $_.Trim()
+    if ($name -and -not $name.StartsWith("#")) { "data/puzzles/$name" }
+})
+$outDir = "outputs/official-v2"
+python experiments/runner.py --puzzles $puzzles --out-dir $outDir --configuration default --run-id official-v2 --sat-timeout 5 --require-clean-source --uniqueness-out "$outDir/uniqueness.csv"
+if ($LASTEXITCODE -ne 0) { throw "Runner thất bại. Dừng cập nhật kết quả." }
+Copy-Item "$outDir/results.csv", "$outDir/uniqueness.csv", "$outDir/run_metadata.json" -Destination "experiments/results/" -Force
 ```
 
 Chạy kiểm thử tự động cho runner:
@@ -76,4 +83,4 @@ Khi yêu cầu --uniqueness-out, CSV offline luôn được ghi lại cho lần 
 
 --require-clean-source từ chối đo trước khi tạo output nếu không có Git commit hoặc working tree chưa sạch. Mặc định runner vẫn cho chạy thử trong working tree bẩn nhưng metadata.git_dirty ghi rõ trạng thái; không coi git_commit là toàn bộ phiên bản source khi git_dirty=true. Source revision được chụp trước khi ghi output của đợt chạy. Các thông tin provenance bổ sung này không đổi header results.csv hoặc schema_version=1.
 
-Bộ official-v1 đã thay thế kết quả cũ sau review: commit code sạch 35682b6, thời điểm đo 2026-11-15T23:34:10+07:00. CSV/metadata và bảng report/task-d.md được lưu trong commit kết quả riêng sau commit code. Không gán các số liệu này cho SHA d9d602d cũ chưa có runner.
+Bộ official-v2 đã cập nhật kết quả chính thức cho bộ nộp sáu màn theo `data/puzzles/submission.txt`: commit code sạch c96422f (c96422fa14536d9fd28776ea35b91f497d65dcc6), thời điểm đo 2026-11-25T18:42:38+07:00. CSV/metadata và bảng report/task-d.md được đồng bộ từ cùng đợt chạy và lưu trong commit kết quả riêng sau commit code. Không gán các số liệu này cho SHA d9d602d hay 35682b6 cũ.

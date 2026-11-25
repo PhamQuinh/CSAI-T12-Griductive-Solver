@@ -1,7 +1,7 @@
 puzzle_id,size,status,primary_variables,auxiliary_variables,full_clue_clauses,sat_calls,decisions,propagations,backtracks,solver_runtime_seconds
-demo_3x3_chain,3,UNIQUE,9,0,17,2,0,18,0,0.000168
-puzzle_3x3_counting,3,UNIQUE,9,0,126,2,0,18,0,0.000536
-puzzle_3x3_extensions,3,UNIQUE,9,3,28,2,0,24,0,0.000156
-puzzle_4x4_basic,4,UNIQUE,16,0,43,2,0,32,0,0.000259
-puzzle_4x4_extensions,4,UNIQUE,16,2,42,2,0,36,0,0.000239
-puzzle_4x4_mixed,4,UNIQUE,16,0,83,2,0,32,0,0.000378
+demo_3x3_chain,3,UNIQUE,9,0,17,2,0,18,0,0.000088
+puzzle_3x3_counting,3,UNIQUE,9,0,126,2,0,18,0,0.000588
+puzzle_4x4_extensions,4,UNIQUE,16,2,42,2,0,36,0,0.000332
+puzzle_4x4_mixed,4,UNIQUE,16,0,83,2,0,32,0,0.000476
+puzzle_5x5_chain,5,UNIQUE,25,0,49,2,0,50,0,0.000492
+puzzle_5x5_mixed,5,UNIQUE,25,14,186,2,0,75,0,0.001490
