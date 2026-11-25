@@ -170,6 +170,7 @@ $puzzles = @(Get-Content -LiteralPath "data/puzzles/submission.txt" | ForEach-Ob
 })
 $outDir = "outputs/official-v2"
 python experiments/runner.py --puzzles $puzzles --out-dir $outDir --configuration default --run-id official-v2 --sat-timeout 5 --require-clean-source --uniqueness-out "$outDir/uniqueness.csv"
+if ($LASTEXITCODE -ne 0) { throw "Runner thất bại. Dừng cập nhật kết quả." }
 Copy-Item "$outDir/results.csv", "$outDir/uniqueness.csv", "$outDir/run_metadata.json" -Destination "experiments/results/" -Force
 ```
 
