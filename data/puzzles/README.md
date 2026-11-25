@@ -61,8 +61,11 @@ Toàn bộ 6 puzzle dưới đây đã vượt qua pipeline kiểm định 3 l�
 5. **`puzzle_4x4_mixed.json` (4×4):** Bàn cờ 16 ô phối hợp các manh mối đếm (`EXACTLY`, `AT_LEAST`, `AT_MOST`) và vùng lân cận `NEIGHBORS`.
 6. **`puzzle_4x4_extensions.json` (4×4):** Bàn cờ 16 ô bao phủ đầy đủ toàn bộ 6 loại manh mối cơ bản cùng 2 phần mở rộng `PARITY` và `COMMON_NEIGHBORS`.
 
-## Bổ sung 5×5 (Mốc 1)
+## Bổ sung 5×5 và Danh sách Bộ nộp (`submission.txt`)
 
-7. **`puzzle_5x5_chain.json` (5×5):** Bàn cờ 25 ô, mở đầu duy nhất thẻ `A1` (`INNOCENT`), giải tuần tự 24 bước liên hoàn qua 12 clue `SAME`, 12 clue `DIFFERENT` và 1 clue `FACT` neo nghiệm tại `E5`. Vì không gian $2^{25}$ không phù hợp duyệt vét cạn, màn 5×5 được kiểm định 3 lớp bằng SAT (`encode_clues`, `check_uniqueness_detailed`, và vòng giải `LogicAgent`/`GameEngine`/`GameController`) trong `tests/test_dataset_verification.py`.
+7. **`puzzle_5x5_chain.json` (5×5):** Bàn cờ 25 ô, mở đầu duy nhất thẻ `A1` (`INNOCENT`), giải tuần tự 24 bước liên hoàn qua 12 clue `SAME`, 12 clue `DIFFERENT` và 1 clue `FACT` neo nghiệm tại `E5`.
+8. **`puzzle_5x5_mixed.json` (5×5):** Bàn cờ 25 ô, mở đầu duy nhất thẻ `A1` (`INNOCENT`), giải tuần tự 24 bước, kết hợp 7 loại manh mối (`EXACTLY`, `AT_MOST`, `AT_LEAST`, `SAME`, `DIFFERENT`, `PARITY`, `FACT`) và toàn bộ 5 loại vùng (`ROW`, `COLUMN`, `NEIGHBORS`, `EXPLICIT`, `COMMON_NEIGHBORS`).
 
-Màn `puzzle_5x5_mixed.json` (đang chờ Triệu bàn giao) và file danh sách 6 màn bộ nộp `data/puzzles/submission.txt` (2×3×3, 2×4×4, 2×5×5) sẽ được chốt ở Mốc 2 sau khi rà soát chung. Các màn cũ còn lại (`puzzle_3x3_extensions.json`, `puzzle_4x4_basic.json`) vẫn được giữ trong thư mục này cho kiểm thử nội bộ.
+Vì không gian $2^{25}$ không phù hợp duyệt vét cạn, hai màn 5×5 được kiểm định 3 lớp bằng SAT trong `tests/test_dataset_verification.py`, đồng thời bộ nộp 6 màn được kiểm định nghiệm duy nhất độc lập trong `tests/test_submission_uniqueness.py`.
+
+Danh sách 6 màn dùng cho bộ nộp chính thức (2 màn 3×3, 2 màn 4×4, 2 màn 5×5) đã được khóa trong [`submission.txt`](submission.txt): `demo_3x3_chain.json`, `puzzle_3x3_counting.json`, `puzzle_4x4_extensions.json`, `puzzle_4x4_mixed.json`, `puzzle_5x5_chain.json`, `puzzle_5x5_mixed.json`. Hai màn cũ còn lại (`puzzle_3x3_extensions.json`, `puzzle_4x4_basic.json`) được giữ lại trong thư mục này để phục vụ kiểm thử nội bộ.
