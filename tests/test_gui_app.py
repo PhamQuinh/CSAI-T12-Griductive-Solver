@@ -342,9 +342,11 @@ class GuiAppTests(unittest.TestCase):
         self.assertIn(format_clue(self.app.state.revealed_clues[0], self.app.state),
                       self.app._clue_detail.get("1.0", "end"))
         self.app._close_clue_popup()
-        self.root.geometry("1200x900")
-        self.root.update()
-        self.assertFalse(self.app.card_buttons["B1"]._compact)
+        card = self.app.card_buttons["B1"]
+        self.assertTrue(card._compact)
+        # Test a larger card without relying on the desktop fitting a 900 px window.
+        card.event_generate("<Configure>", width=128, height=140)
+        self.assertFalse(card._compact)
 
 
 class BoardViewTests(unittest.TestCase):
