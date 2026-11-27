@@ -649,23 +649,21 @@ class GameplayTests(unittest.TestCase):
         self.assertIn("SOLVED", self.app.feedback.get())
         self.assertEqual(len(trace.steps), 8)
 
-    def test_summary_tracks_public_reveals_and_current_trace(self):
+    def test_summary_tracks_public_reveals_and_outcome(self):
         self.assertEqual(self.app.summary.get(),
-                         "Summary: Not finished | Revealed 1/9 | Agent steps 0 | Auto Solve SAT queries 0")
+                         "Summary: Not finished | Revealed 1/9")
         self.submit("B1", Verdict.CRIMINAL)
-        self.assertIn("Revealed 2/9 | Agent steps 0 | Auto Solve SAT queries 0", self.app.summary.get())
+        self.assertEqual(self.app.summary.get(), "Summary: Not finished | Revealed 2/9")
         self.assertTrue(self.app.hint())
         self.pump()
-        self.assertIn("Revealed 2/9 | Agent steps 0 | Auto Solve SAT queries 0", self.app.summary.get())
+        self.assertEqual(self.app.summary.get(), "Summary: Not finished | Revealed 2/9")
         self.assertTrue(self.app.auto_solve())
         self.pump()
-        trace = self.app.session.controller.trace
-        queries = sum(len(step.queries) for step in trace.steps) + len(trace.final_queries)
         self.assertEqual(self.app.summary.get(),
-                         f"Summary: SOLVED | Revealed 9/9 | Agent steps 7 | Auto Solve SAT queries {queries}")
+                         "Summary: SOLVED | Revealed 9/9")
         self.assertTrue(self.app.restart())
         self.assertEqual(self.app.summary.get(),
-                         "Summary: Not finished | Revealed 1/9 | Agent steps 0 | Auto Solve SAT queries 0")
+                         "Summary: Not finished | Revealed 1/9")
 
     def test_solver_metrics_exclude_manual_and_hint_and_reset(self):
         empty = "Run Auto Solve to see metrics."
