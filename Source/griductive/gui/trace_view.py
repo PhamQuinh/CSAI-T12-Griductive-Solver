@@ -117,13 +117,11 @@ def format_gameplay_trace(puzzle_id: str, initial: PublicState,
 
 def format_summary(state: PublicState | None, trace: DeductionTrace | None,
                    outcome: str | None = None) -> str:
-    """Summarize only the public board and the current controller trace."""
+    """Show the public board's outcome and progress without repeating Solver Metrics."""
     if state is None or trace is None:
         return "Summary: No puzzle loaded"
     result = outcome or (trace.outcome.value if trace.outcome else "Not finished")
-    queries = sum(len(step.queries) for step in trace.steps) + len(trace.final_queries)
-    return (f"Summary: {result} | Revealed {len(state.known_verdicts)}/{state.size ** 2}"
-            f" | Agent steps {len(trace.steps)} | Auto Solve SAT queries {queries}")
+    return f"Summary: {result} | Revealed {len(state.known_verdicts)}/{state.size ** 2}"
 
 
 @dataclass(frozen=True)
