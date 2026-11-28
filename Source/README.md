@@ -1,23 +1,16 @@
-# Hướng dẫn chạy Griductive Solver — GUI và CLI
+# Hướng dẫn chạy Griductive Solver - GUI và CLI
 
-Bản ghép PR #9 có GUI Tkinter của Thái và terminal tự giải của Task A trong cùng main.py. Cả hai dùng loader, Encoder/DPLL, Agent, Engine và controller production; không dùng test oracle làm fallback. Chạy không tham số mở GUI; truyền --puzzle chọn CLI. Xem [README của GUI](griductive/gui/README.md) để biết chức năng nút và kiến trúc giao diện.
+GUI Tkinter và CLI tự giải dùng chung loader, Encoder/DPLL, Agent, Engine và controller. Chạy `main.py` để mở GUI hoặc truyền `--puzzle` để tự giải qua CLI. Xem [các nút và kiến trúc GUI](griductive/gui/README.md).
 
 ## Yêu cầu môi trường
 
-- Python **3.11 trở lên**; chương trình chỉ dùng thư viện chuẩn, không có package runtime cần cài qua pip.
-- Dùng GUI cần Tkinter/Tcl-Tk và môi trường desktop. Tkinter không được cài bằng pip install tkinter. Có thể kiểm tra bằng python --version và python -m tkinter; lệnh sau mở cửa sổ thử Tk, đóng cửa sổ đó trước khi chạy game.
-- Mang theo mã nguồn Source/ và các file puzzle JSON. Không cần .git để chạy ứng dụng.
-
-Có thể tạo môi trường ảo từ gốc repo:
-
-~~~powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r Source/requirements.txt
-~~~
+- Python **3.11 trở lên**. Chương trình chỉ dùng thư viện chuẩn.
+- GUI cần Tkinter/Tcl-Tk và desktop. Dùng `python -m tkinter` để kiểm tra rồi đóng cửa sổ thử Tk.
+- Giữ thư mục `Source/` và dữ liệu puzzle JSON khi sao chép ứng dụng.
 
 ## Chạy GUI
 
-Từ gốc repo:
+Từ gốc repo hoặc thư mục gốc của ZIP đã giải nén:
 
 ~~~powershell
 python Source/main.py
@@ -29,7 +22,7 @@ Hoặc từ thư mục Source:
 python main.py
 ~~~
 
-Trong GUI, Browse… chọn file JSON hoặc nhập tên mẫu demo_3x3_chain.json rồi Load. Chọn thẻ, dùng Criminal/Innocent để submit; Hint chỉ gợi ý, Auto Solve tự mở từng bước qua controller, Restart phục hồi trạng thái đầu. Chọn revealed clue để highlight vùng, Expand log để xem trace, Export trace để lưu JSON. Nhãn/thông báo của GUI dùng tiếng Anh. Load thất bại giữ nguyên phiên cũ.
+Trong GUI, nhấn `Browse…` để chọn file JSON hoặc nhập `demo_3x3_chain.json` rồi nhấn `Load`. Chọn thẻ và nhấn `Criminal` hoặc `Innocent` để nộp verdict. `Hint` gợi ý mà giữ nguyên trạng thái, `Auto Solve` giải từng bước và `Restart` phục hồi trạng thái đầu. Chọn clue đã mở để tô vùng liên quan. `Summary` hiển thị kết quả và số thẻ mở. `Solver Metrics` hiển thị số liệu của lượt Auto Solve gần nhất. `Export Agent trace` lưu trace của lượt tự giải. Load thất bại giữ nguyên phiên cũ.
 
 ## Chạy CLI tự giải một puzzle
 
@@ -45,11 +38,13 @@ Từ Source:
 python main.py --puzzle ../data/puzzles/demo_3x3_chain.json --trace ../outputs/demo-trace.json
 ~~~
 
-Từ thư mục bất kỳ, dùng đường dẫn tuyệt đối tới script và dữ liệu (đổi ví dụ theo máy):
+Từ thư mục gốc của ZIP đã giải nén:
 
 ~~~powershell
-python D:/CSAI/Project2_CSAI/Source/main.py --puzzle D:/CSAI/Project2_CSAI/data/puzzles/demo_3x3_chain.json
+python Source/main.py --puzzle Source/data/puzzles/demo_3x3_chain.json --trace outputs/demo-trace.json --sat-timeout 5
 ~~~
+
+Khi đứng ở thư mục `Source/` của gói đã giải nén, dùng `python main.py --puzzle data/puzzles/demo_3x3_chain.json`. Từ thư mục bất kỳ có thể truyền đường dẫn tuyệt đối tới script và puzzle.
 
 CLI chỉ tự giải một puzzle, không mở cửa sổ, không chơi tương tác, không chạy uniqueness hoặc xuất CSV/benchmark. Mỗi accepted reveal in STEP, cell, verdict và clue vừa mở; cuối phiên in OUTCOME và số reveal. Không in model SAT hoặc clue chưa mở.
 
@@ -99,6 +94,6 @@ Hoặc chuyển vào Source rồi chạy python -m unittest discover -s ../tests
 
 ## Dữ liệu và đóng gói
 
-Repo phát triển có sáu puzzle ở data/puzzles cạnh Source. Khi đóng gói, copy dữ liệu vào Source/data/puzzles theo hướng dẫn nộp; GUI ưu tiên thư mục này, CLI cần được truyền đúng đường dẫn tương ứng. Thử từ thư mục mới, không chỉ copy code mà bỏ puzzle.
+Repo giữ tám puzzle trong `data/puzzles/`. Bộ nộp dùng đúng sáu màn theo [submission.txt](../data/puzzles/submission.txt), mỗi cỡ 3×3, 4×4 và 5×5 có hai màn. Trong ZIP, danh sách và sáu file JSON nằm ở `Source/data/puzzles/`.
 
-Runner/thí nghiệm của Phúc, số liệu benchmark, PDF/video và gói nộp cuối còn chờ. Xem README gốc, docs/task-a-handoff.md và report/task-a.md để phân biệt kết quả terminal đã có với phần nghiệm thu GUI mới.
+Kết quả `official-v2` và lệnh tái lập nằm trong [tài liệu thực nghiệm](../experiments/README.md). Xem [báo cáo và gói nộp](../report/README.md) để biết phiên bản dùng đóng gói và phạm vi kiểm tra sau khi giải nén.
