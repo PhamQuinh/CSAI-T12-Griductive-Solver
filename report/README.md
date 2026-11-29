@@ -31,4 +31,4 @@ Tên ZIP là `24120426_24120492_24120475_24120413_24120441.zip`. Cấu trúc sau
 
 Gói khoảng 390 KiB. Nhóm đã giải nén vào thư mục mới, kiểm tra CLI và GUI với cả sáu màn trong [manifest bộ nộp](../data/puzzles/submission.txt). Cả sáu lượt đều trả `SOLVED`. [Hướng dẫn chạy từ ZIP](../Source/README.md)
 
-PDF và ZIP được lưu ngoài Git. Trong workspace làm báo cáo của nhóm, PDF ở `outputs/report/Report.pdf`, ZIP ở `outputs/submission-rehearsal/20261129T002407+0700/`. Nguồn Markdown, renderer và log kiểm thử gói cũng được lưu trong workspace.
+PDF và ZIP được lưu ngoài Git. Trong workspace của nhóm, PDF ở `outputs/report/Report.pdf` và ZIP nộp mang tên ở trên nằm ngay trong thư mục gốc dự án. Log kiểm thử từng lần đóng gói được lưu trong `outputs/submission-rehearsal/`.
